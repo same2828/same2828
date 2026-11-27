@@ -107,6 +107,10 @@ export HISTFILE="$HOME/.zsh_history"  # Explicitly set history file location
 export HISTSIZE=1000                  # Maximum lines kept in memory (https://old.reddit.com/r/zsh/comments/x7uj9e/measuring_the_best_value_of_histsize)
 export SAVEHIST=1000                  # Maximum lines saved to $HISTFILE
 
+# Exports
+# -------
+export ANTHROPIC_MODEL='claude-opus-5-5[1m]'
+
 # OhMyZSH Override
 git_main_branch() {
   echo master
@@ -429,6 +433,107 @@ docker-compose-logs-follow() {
   fi
 }
 alias dclo='docker-compose-logs-follow'
+# Tear down a WHOLE docker compose project by name: kill = SIGKILL (the compose equivalent of docker stop --signal=9 -t0),
+# then down removes its containers AND networks (named volumes are kept). Works from ANY directory, compose finds the project by its labels
+_d-compose-teardown() {
+  local proj=$1 output
+  docker compose -p "$proj" kill >/dev/null 2>&1
+  if ! output=$(docker compose -p "$proj" down -t0 2>&1); then
+    echo -e "\033[1;31mERROR: Failed to tear down compose project $proj\033[0m"
+    echo "$output"
+    return 1
+  fi
+}
+# Interactively pick docker containers and/or WHOLE docker compose projects to stop and remove
+# - containers:       docker stop --signal=9 -t0 + docker rm -f
+# - compose projects: docker compose -p <project> kill + docker compose -p <project> down -t0 (see _d-compose-teardown)
+# Removing the LAST container of a compose project one by one also removes the network(s) it leaves behind
+# (usage: d-stop-rm [fzf-query] -> e.g. d-stop-rm postgres pre-fills the search, then CTRL-A selects every match)
+d-stop-rm() {
+  if [ $# -gt 1 ]; then
+    echo -e "Usage: \033[1;32md-stop-rm [fzf-query]\033[0m"
+    return 1
+  fi
+  local psOutput
+  # '|' delimited (NOT tabs): zsh's read collapses consecutive tabs, which would shift the columns after an EMPTY compose label
+  if ! psOutput=$(docker ps -a --format '{{.ID}}|{{.Names}}|{{.Image}}|{{.State}}|{{.Status}}|{{.Label "com.docker.compose.project"}}|{{.Label "com.docker.compose.service"}}' 2>&1); then
+    echo -e "\033[1;31mERROR: docker ps failed (is Docker running?)\033[0m"
+    echo "$psOutput"
+    return 1
+  fi
+  if [[ -z "$psOutput" ]]; then
+    echo -e "\033[1;32mNO docker containers to stop or remove\033[0m"
+    return 0
+  fi
+  local id name image state statusText project service compose line key proj
+  local -A nameOf projectOf projectTotal projectRunning
+  local -a containerRows projectRows selected selContainers selProjects keptContainers affectedProjects
+  while IFS='|' read -r id name image state statusText project service; do
+    nameOf[$id]=$name
+    projectOf[$id]=$project
+    compose=-
+    if [[ -n "$project" ]]; then
+      compose="$project/$service"
+      projectTotal[$project]=$(( ${projectTotal[$project]:-0} + 1 ))
+      [[ "$state" == running ]] && projectRunning[$project]=$(( ${projectRunning[$project]:-0} + 1 ))
+    fi
+    containerRows+=("c:$id|$name|$statusText|$image|$compose")
+  done <<< "$psOutput"
+  for proj in ${(ko)projectTotal}; do
+    projectRows+=("p:$proj|[compose] $proj|${projectRunning[$proj]:-0}/${projectTotal[$proj]} running|WHOLE project (containers + networks)|$proj")
+  done
+  # Each row starts with a hidden key (c:<container-id> or p:<compose-project>): --with-nth hides it, but fzf still prints it back
+  local -a fzfOpts=(-m --header-lines=1 --with-nth=2.. --query="$1" --prompt='Stop + remove> '
+    --header='TAB = select, CTRL-A = select all matches, a [compose] row = the WHOLE project'
+    --bind 'ctrl-a:select-all' --preview-window=down,50%
+    --preview 'k={1}; case $k in p:*) docker ps -a --filter "label=com.docker.compose.project=${k#p:}" --format "table {{.Names}}\t{{.State}}\t{{.Status}}\t{{.Image}}" ;; *) docker logs --tail 50 "${k#c:}" 2>&1 ;; esac')
+  selected=(${(f)"$(print -rl -- 'KEY|NAME|STATUS|IMAGE|COMPOSE' "${projectRows[@]}" "${containerRows[@]}" | column -t -s '|' | fzf "${fzfOpts[@]}")"})
+  if (( ${#selected} == 0 )); then
+    echo -e "Stop + remove CANCELLED"
+    return 1
+  fi
+  for line in "${selected[@]}"; do
+    key=${line%% *}
+    case "$key" in
+      p:*) selProjects+=("${key#p:}") ;;
+      c:*) selContainers+=("${key#c:}") ;;
+    esac
+  done
+  # Skip containers whose WHOLE compose project was also selected, the project teardown already covers them
+  for id in "${selContainers[@]}"; do
+    (( ${selProjects[(Ie)${projectOf[$id]}]} )) || keptContainers+=("$id")
+  done
+  selContainers=("${keptContainers[@]}")
+  echo -e "About to \033[1;31mSTOP (SIGKILL) and REMOVE\033[0m:"
+  for proj in "${selProjects[@]}"; do
+    echo -e "  compose project \033[1;36m$proj\033[0m (${projectTotal[$proj]} containers + its networks)"
+  done
+  for id in "${selContainers[@]}"; do
+    echo -e "  container       \033[1;35m${nameOf[$id]}\033[0m ($id)"
+  done
+  if ! prompt-yes-no "Proceed?"; then
+    echo -e "Stop + remove CANCELLED"
+    return 1
+  fi
+  for proj in "${selProjects[@]}"; do
+    _d-compose-teardown "$proj" && echo -e "\033[1;31mRemoved\033[0m compose project \033[1;36m$proj\033[0m"
+  done
+  if (( ${#selContainers} )); then
+    docker stop --signal=9 -t0 "${selContainers[@]}" >/dev/null
+    for id in "${selContainers[@]}"; do
+      if docker rm -f "$id" >/dev/null; then
+        echo -e "\033[1;31mRemoved\033[0m container \033[1;35m${nameOf[$id]}\033[0m"
+        [[ -n "${projectOf[$id]}" ]] && affectedProjects+=("${projectOf[$id]}")
+      fi
+    done
+  fi
+  # docker rm -f does NOT remove compose networks, so once a project's LAST container is gone, tear down what it left behind
+  for proj in "${(u)affectedProjects[@]}"; do
+    if [[ -z "$(docker ps -aq --filter "label=com.docker.compose.project=$proj")" && -n "$(docker network ls -q --filter "label=com.docker.compose.project=$proj")" ]]; then
+      _d-compose-teardown "$proj" && echo -e "\033[1;31mRemoved\033[0m leftover network(s) of compose project \033[1;36m$proj\033[0m"
+    fi
+  done
+}
 
 # Kubernetes
 #-----------
@@ -1778,6 +1883,185 @@ git-worktree-remove() {
   git worktree remove -f "$dirname"
 }
 alias gwtr='git-worktree-remove'
+# Resolve a branch to a ref, preferring the remote-tracking branch (what the PR actually contains) over the local one
+_git-resolve-ref() {
+  if git rev-parse --verify --quiet "refs/remotes/origin/$1" >/dev/null; then
+    echo "origin/$1"
+  elif git rev-parse --verify --quiet "$1^{commit}" >/dev/null; then
+    echo "$1"
+  else
+    return 1
+  fi
+}
+# Print the path of the MAIN worktree of the repo containing $1 (defaults to the current directory, also works from inside a linked worktree)
+_git-main-worktree() {
+  local firstLine=$(git -C "${1:-.}" worktree list --porcelain 2>/dev/null | head -n 1)
+  [[ -n "$firstLine" ]] && echo "${firstLine#worktree }"
+}
+# Path of a git-diff-branch review worktree: sibling of the main worktree named git-diff-<source>-<target> ('/' becomes '-')
+_git-diff-branch-worktree-path() {
+  local src="${2#origin/}" tgt="${3#origin/}"
+  echo "${1:h}/git-diff-${src//\//-}-${tgt//\//-}"
+}
+# Review a PR in VSCode with its changes shown as STAGED in the Source Control sidebar
+# Creates a detached worktree ../git-diff-<source>-<target> at <source>, then soft-resets it to the merge-base with origin/<target>,
+# so the staged diff matches the PR's "Files changed" tab (target defaults to the most recent master/main on origin, see git-default-branch)
+# (usage: git-diff-branch feature/LOCDE-5700 [main])
+# (usage: git-diff-branch curr [main] -> uses the current LOCAL branch, including unpushed commits, as the source branch)
+git-diff-branch() {
+  if [[ $# -lt 1 || $# -gt 2 ]]; then
+    echo -e "Usage: \033[1;32mgit-diff-branch <source-branch|curr> [target-branch]\033[0m (target defaults to the most recent master/main on origin)"
+    return 1
+  fi
+  if ! in-git-repo; then
+    echo -e "ERROR: \033[1;31m$(basename "$PWD")\033[0m is NOT a git repository"
+    return 1
+  fi
+  local mainWorktree=$(_git-main-worktree)
+  local src="$1" tgt srcRef tgtRef mergeBase wtPath shortStat
+  if [[ "$src" == "curr" ]]; then
+    if ! src=$(git symbolic-ref --quiet --short HEAD); then
+      echo -e "ERROR: HEAD is \033[1;31mDETACHED\033[0m, there is NO current branch to use as the source branch"
+      return 1
+    fi
+    # Use the LOCAL branch (NOT origin/<branch>) so unpushed commits are included
+    srcRef="$src"
+    echo -e "Using current branch \033[1;35m$src\033[0m as the source branch"
+  fi
+  # Fetch BEFORE resolving anything, so origin/<target> (and the master/main default) reflect the latest remote state
+  echo -e "Fetching latest from origin..."
+  if ! git fetch --all --prune --tags --force >/dev/null 2>&1; then
+    echo -e "\033[1;33mWARNING: git fetch FAILED, comparing against the existing (possibly stale) local refs\033[0m"
+  fi
+  tgt="${2:-$(git-default-branch)}"
+  if [[ -z "$tgt" ]]; then
+    echo -e "ERROR: Could NOT determine the master/main branch, pass the target branch explicitly"
+    return 1
+  fi
+  if [[ -z "$srcRef" ]] && ! srcRef=$(_git-resolve-ref "$src"); then
+    echo -e "ERROR: Source branch \033[1;31m$src\033[0m does NOT exist"
+    return 1
+  fi
+  if ! tgtRef=$(_git-resolve-ref "$tgt"); then
+    echo -e "ERROR: Target branch \033[1;31m$tgt\033[0m does NOT exist"
+    return 1
+  fi
+  if [[ "$tgtRef" != origin/* ]]; then
+    echo -e "\033[1;33mWARNING: \033[1;35m$tgt\033[1;33m does NOT exist on origin, comparing against the LOCAL ref\033[0m"
+  fi
+  # Diff against the merge-base (NOT the target's tip), otherwise commits merged into the target
+  # after the PR branched off would show up as staged reverts
+  if ! mergeBase=$(git merge-base "$tgtRef" "$srcRef"); then
+    echo -e "ERROR: \033[1;31m$srcRef\033[0m and \033[1;31m$tgtRef\033[0m have NO common ancestor"
+    return 1
+  fi
+  wtPath=$(_git-diff-branch-worktree-path "$mainWorktree" "$src" "$tgt")
+  # Forget worktrees whose directory was deleted by hand, so their path can be reused
+  git -C "$mainWorktree" worktree prune
+  if [[ ! -e "$wtPath" ]]; then
+    git -C "$mainWorktree" worktree add --quiet --detach "$wtPath" "$srcRef" || return 1
+    git -C "$wtPath" reset --quiet --soft "$mergeBase" || return 1
+  elif ! git -C "$mainWorktree" worktree list --porcelain | command grep -qxF "worktree $wtPath"; then
+    echo -e "ERROR: \033[1;31m$wtPath\033[0m already exists and is NOT a worktree of \033[1;35m$(basename "$mainWorktree")\033[0m"
+    return 1
+  elif prompt-yes-no "Worktree \033[1;36m$wtPath\033[0m ALREADY exists. Refresh it to the latest \033[1;35m$srcRef\033[0m (DISCARDS local edits)?"; then
+    git -C "$wtPath" reset --quiet --hard "$srcRef" && git -C "$wtPath" clean -fdq && git -C "$wtPath" reset --quiet --soft "$mergeBase" || return 1
+  else
+    echo -e "Keeping the EXISTING worktree as is"
+  fi
+  shortStat=$(git -C "$wtPath" diff --cached --shortstat)
+  shortStat=${shortStat# }
+  echo -e "Worktree:  \033[1;36m$wtPath\033[0m"
+  echo -e "Reviewing: \033[1;35m$srcRef\033[0m into \033[1;35m$tgtRef\033[0m (merge-base \033[1;33m$(git -C "$wtPath" rev-parse --short HEAD)\033[0m)"
+  echo -e "Staged:    ${shortStat:-\033[1;33mNO changes\033[0m}"
+  command code "$wtPath"
+  echo -e "Once the PR review is done, delete the worktree with:"
+  printf '\033[1;31m%s\033[0m\n' "git -C ${(q)mainWorktree} worktree remove --force ${(q)wtPath}"
+  echo -e "or simply run \033[1;32mgit-diff-branch-rm\033[0m (inside the worktree removes it, inside the repo or the folder holding your repos picks from a list)"
+}
+alias g-diff-branch='git-diff-branch'
+alias gdb='git-diff-branch'
+alias pr-diff='git-diff-branch'
+alias pr-review='git-diff-branch'
+# Delete git-diff-branch review worktree(s), ONLY asking for confirmation when one has edits beyond the PR's staged changes
+# (usage: git-diff-branch-rm                       -> inside a git-diff-* worktree: removes it (stepping out of it first)
+#                                                     inside a repo: fzf multi-select of that repo's git-diff-* worktrees
+#                                                     anywhere else: fzf multi-select of the git-diff-* worktrees in the current directory (e.g. the folder holding your repos))
+# (usage: git-diff-branch-rm <source|curr> [target] -> removes ../git-diff-<source>-<target>, target defaults to the most recent master/main)
+git-diff-branch-rm() {
+  if [[ $# -gt 2 ]]; then
+    echo -e "Usage: \033[1;32mgit-diff-branch-rm [source-branch|curr] [target-branch]\033[0m"
+    return 1
+  fi
+  local wt mainWorktree currWorktree
+  local -a targets candidates
+  if [[ $# -ge 1 ]]; then
+    if ! in-git-repo; then
+      echo -e "ERROR: \033[1;31m$(basename "$PWD")\033[0m is NOT a git repository (run \033[1;32mgit-diff-branch-rm\033[0m with NO arguments to pick from a list)"
+      return 1
+    fi
+    local src="$1"
+    if [[ "$src" == "curr" ]] && ! src=$(git symbolic-ref --quiet --short HEAD); then
+      echo -e "ERROR: HEAD is \033[1;31mDETACHED\033[0m, there is NO current branch"
+      return 1
+    fi
+    targets=("$(_git-diff-branch-worktree-path "$(_git-main-worktree)" "$src" "${2:-$(git-default-branch)}")")
+  elif in-git-repo; then
+    mainWorktree=$(_git-main-worktree)
+    currWorktree=$(git rev-parse --show-toplevel)
+    if [[ "$currWorktree" != "$mainWorktree" && "${currWorktree:t}" == git-diff-* ]]; then
+      targets=("$currWorktree")
+    else
+      for wt in ${(f)"$(git worktree list --porcelain | sed -n 's/^worktree //p')"}; do
+        [[ "$wt" != "$mainWorktree" && "${wt:t}" == git-diff-* ]] && candidates+=("$wt")
+      done
+    fi
+  else
+    # NOT inside a repo, so look for review worktrees directly below the current directory
+    # (a linked worktree has a .git FILE pointing back at its main repo, unlike a normal clone's .git directory)
+    for wt in git-diff-*(N/); do
+      [[ -f "$wt/.git" ]] && candidates+=("${wt:A}")
+    done
+  fi
+  if (( ${#targets} == 0 )); then
+    if (( ${#candidates} == 0 )); then
+      echo -e "\033[1;32mNO git-diff-* worktrees to remove\033[0m"
+      return 0
+    fi
+    # Preview = the worktree's main repo (first line) followed by the PR's staged files
+    targets=(${(f)"$(printf '%s\n' "${candidates[@]}" | fzf -m --prompt='Remove worktree(s)> ' --header='TAB = select, CTRL-A = select all' --bind 'ctrl-a:select-all' --preview 'git -C {} worktree list | head -n 1; git -C {} diff --cached --stat --color=always' --preview-window=down,60%)"})
+    if (( ${#targets} == 0 )); then
+      echo -e "Worktree removal CANCELLED"
+      return 1
+    fi
+  fi
+  for wt in "${targets[@]}"; do
+    if [[ ! -d "$wt" ]]; then
+      echo -e "ERROR: Worktree \033[1;31m$wt\033[0m does NOT exist"
+      continue
+    fi
+    # Resolve the repo PER worktree: outside a repo, the selected worktrees can belong to DIFFERENT repos
+    mainWorktree=$(_git-main-worktree "$wt")
+    if [[ -z "$mainWorktree" || "$mainWorktree" == "$wt" ]]; then
+      echo -e "ERROR: \033[1;31m$wt\033[0m is NOT a linked git worktree, skipping"
+      continue
+    fi
+    # Only ask for confirmation if there are edits beyond the PR's staged changes
+    if ! git -C "$wt" diff --quiet || [[ -n "$(git -C "$wt" ls-files --others --exclude-standard | head -n 1)" ]]; then
+      if ! prompt-yes-no "\033[1;33m$wt\033[0m has local edits beyond the PR's staged changes. DELETE anyway?"; then
+        echo -e "Kept \033[1;32m$wt\033[0m"
+        continue
+      fi
+    fi
+    # Step out first if the shell is inside the worktree being deleted
+    [[ "${PWD:A}/" == "$wt/"* ]] && cd "$mainWorktree"
+    git -C "$mainWorktree" worktree remove --force "$wt" && echo -e "\033[1;31mRemoved\033[0m worktree \033[1;31m$wt\033[0m"
+  done
+}
+alias g-diff-branch-rm='git-diff-branch-rm'
+alias gdbrm='git-diff-branch-rm'
+alias pr-diff-rm='git-diff-branch-rm'
+alias pr-review-rm='git-diff-branch-rm'
 
 # Git Aliases
 #------------
