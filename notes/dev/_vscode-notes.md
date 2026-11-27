@@ -41,6 +41,10 @@
 - Make sure to **DISABLE** `Format On Save` BEFORE performing `find and replace all` on files (bug with java formatter when opening multiple files with same name)
   - Change `editor.formatOnSave: true` to `editor.formatOnSave: false`
 
+```
+jq 'sort_by(.key, .command)' vscode-keybindings-macos.json
+```
+
 # Notes
 
 ## Scroll

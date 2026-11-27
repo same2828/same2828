@@ -117,7 +117,7 @@ git_main_branch() {
 bindkey '^j' autosuggest-toggle
 # bindkey '^k' toggle-fzf-tab
 # Enforce < 81 character limit
-ZSH_AUTOSUGGEST_HISTORY_IGNORE="(?(#c81,)|*\|*|*gcmsg '*|*gcmsg \"*|*gc!*|*gcmsg!*|(brew (info|install|uninstall|upgrade|tap)|cd|git (add|branch|checkout|clone|merge|rebase|remote)|ga|gbd*|gc|gca|gcam|gcas|gcasm|gcb|gcl|gcmsg|gco|gcs|gcsm|git commit -(am|m)|mkdir|mkcd|npm (install|uninstall|link|unlink)|npx|pnpm (add|remove|install|uninstall|link|unlink|up|update|upgrade)|yarn (add|remove|link|unlink|up)|youtube-dl) *)"
+ZSH_AUTOSUGGEST_HISTORY_IGNORE="(?(#c81,)|*\|*|*gcmsg '*|*gcmsg \"*|*gc!*|*gcmsg!*|(brew (info|install|uninstall|upgrade|tap)|cd|git (add|branch|checkout|clone|merge|rebase|remote)|ga(| *)|gbd*|gc|gca|gcam|gcas|gcasm|gcb|gcl|gcmsg|gco|gcs|gcsm|git commit -(am|m)|mkdir|mkcd|npm (install|uninstall|link|unlink)|npx|pnpm (add|remove|install|uninstall|link|unlink|up|update|upgrade)|yarn (add|remove|link|unlink|up)|youtube-dl) *|gcmsg (fix*|temp|test|wip))"
 
 # export MANPATH="/usr/local/man:$MANPATH"
 
@@ -216,13 +216,17 @@ export FZF_ALT_C_COMMAND="fd --type d $FD_OPTIONS"
 # 255 = gray
 # blue = #8BE9FD, #69DFFE, #46D4FE
 # red = #FF0000, #FF2B2B #FF5555
-# fg+, bg+, hl+ = selected item foreground, background, highlight color
+# fg = non-current line text
+# hl = non-current line matched chars
+# fg+ = current line text
+# hl+ = current line matched chars
+# --color fg+:#AF87FF,bg+:#000000,hl+:#FF2B2B # Use this for currLine text color to be purple and matched chars to be red
 export FZF_DEFAULT_OPTS='
   --border
   --height=50%
   --layout=reverse
   --color fg:#FFFFFF,bg:#000000,hl:#69DFFE
-  --color fg+:#FFFFFF,bg+:#000000,hl+:#FF2B2B
+  --color fg+:#FF2B2B,bg+:#000000,hl+:#FF2B2B
   --color info:#AF87FF,prompt:#FF2B2B,spinner:#FF2B2B,pointer:#FF2B2B,marker:#FF2B2B
 '
 
@@ -562,7 +566,7 @@ g++-compile-and-run() {
     srcFile="${srcFile}.cpp"
   fi
   local outputFile="${srcFile%.*}"
-  g++-13 "$srcFile" -o "$outputFile"
+  g++-16 "$srcFile" -o "$outputFile"
   echo -e "Compiled \033[1;32m$srcFile\033[0m to \033[1;32m$outputFile\033[0m"
   echo -e "Running \033[1;32m./$outputFile\033[0m"
   ./"$outputFile"
@@ -572,41 +576,57 @@ alias cpp='g++-compile-and-run'
 alias g--='g++-compile-and-run'
 alias gpp='g++-compile-and-run'
 
-# Java
-#-----
-# alias j='f(){ export JAVA_HOME=/usr/libexec/java_home -v $1 }; java -version'
-alias j17='export JAVA_HOME=`/usr/libexec/java_home -v 17`; java -version'
-alias j21='export JAVA_HOME=$(/usr/libexec/java_home -v 21); java -version'
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-# export JAVA_HOME="/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
+# Java / JDK configuration
+#-------------------------
+# Save the PATH that existed before adding Java.
+export PATH_BASE="$PATH"
+use-jdk() { # >/dev/null 2>&1 # &>/dev/null (shortcut for both stdout and stderr)
+  local quiet=false
+  if [[ "$1" == "--quiet" ]]; then
+    quiet=true
+    shift
+  fi
+  local version="$1"
+  local java_home
+  java_home=$(/usr/libexec/java_home -v "$version" 2>/dev/null)
+  if [[ -z "$java_home" ]]; then
+    echo "ERROR: Java JDK $version is not installed." >&2
+    return 1
+  fi
+  export JAVA_HOME="$java_home"
+  export PATH="$JAVA_HOME/bin:$PATH_BASE"
+  if [[ "$quiet" == false ]]; then
+    echo "Switched to Java JDK: $version"
+    echo "JAVA_HOME: $JAVA_HOME"
+    java -version
+  fi
+}
+alias j17='use-jdk 17'
+alias j21='use-jdk 21'
+alias j25='use-jdk 25'
 alias j='java'
 alias jdk-list='/usr/libexec/java_home -V'
-# Change Java JDK version (usage: jdk 17)
+# Default JDK
+use-jdk --quiet 25
+# Interactive JDK switcher
 jdk-change() {
-  # if [ $# -ne 1 ]; then
-  #   echo "Usage: jdk <java-jdk-version-to-use>"
-  #   return 1
-  # fi
   echo "------------------------------------------------------------"
   echo "Available Java JDK versions on this system:"
   echo "------------------------------------------------------------"
   /usr/libexec/java_home -V
   echo "------------------------------------------------------------"
-  echo -en "Enter Java JDK version to use: "
+  echo -n "Enter Java JDK version to use: "
   read -r response
   echo "------------------------------------------------------------"
   if [[ ! "$response" =~ ^[[:digit:]]{1,2}$ ]]; then
-    echo -e "\033[1;31m ERROR: Enter a valid Java JDK version number (e.g., 8, 11, 17, 21)\033[0m"
+    echo -e "\033[1;31mERROR: Enter a valid Java JDK version number\033[0m"
     return 1
   fi
-  echo -e "\033[1;32mSwitched to Java JDK: $response\033[0m";
-  export JAVA_HOME=$(/usr/libexec/java_home -v $response)
-  java -version
-  echo "\$JAVA_HOME:" $JAVA_HOME
+  use-jdk "$response"
 }
 java-compile() {
   if [ "$#" -eq 0 ]; then
-    echo "Usage: j++ <source-file>"
+    echo "Usage: jc <source-file>"
     return 1
   fi
   local srcFile="$1"
@@ -614,11 +634,15 @@ java-compile() {
   if [[ "$srcFile" != *.java ]]; then
     srcFile="${srcFile}.java"
   fi
-  local fileName="${srcFile%.*}"
-  local outputFile="$fileName.class"
-  javac "$srcFile"
-  echo -e "Compiled \033[1;32m$srcFile\033[0m to \033[1;32m$outputFile\033[0m"
+  # Split path into directory and base name (without extension)
+  local dir="${srcFile:h}"          # head: dirname
+  local base="${${srcFile:t}%.*}"   # tail: basename minus extension
+  [[ "$dir" == "$srcFile" ]] && dir="."   # no directory component
+  local outputFile="$dir/$base.class"
+  javac "$srcFile" || return 1
+  echo -e "Compiled \033[1;35m$srcFile\033[0m to \033[1;35m$outputFile\033[0m"
 }
+alias jc='java-compile'
 alias j-compile='java-compile'
 java-compile-run() {
   if [ "$#" -eq 0 ]; then
@@ -630,22 +654,32 @@ java-compile-run() {
   if [[ "$srcFile" != *.java ]]; then
     srcFile="${srcFile}.java"
   fi
-  local fileName="${srcFile%.*}"
-  local outputFile="$fileName.class"
-  javac "$srcFile"
-  echo -e "Compiled \033[1;32m$srcFile\033[0m to \033[1;32m$outputFile\033[0m"
-  echo -e "Running \033[1;32mjava $fileName\033[0m"
-  java "$fileName"
+  # Split path into directory and base name (without extension)
+  local dir="${srcFile:h}"          # head: dirname
+  local base="${${srcFile:t}%.*}"   # tail: basename minus extension
+  [[ "$dir" == "$srcFile" ]] && dir="."   # no directory component
+  local outputFile="$dir/$base.class"
+  javac "$srcFile" || return 1
+  # echo -e "Compiled \033[1;35m$srcFile\033[0m to \033[1;35m$outputFile\033[0m"
+  # echo -e "Running \033[1;35mjava -cp $dir $base\033[0m"
+  # echo -e "--------------------------------------------------"
+  java -cp "$dir" "$base"
 }
 alias j-run='java-compile-run'
 alias j--='java-compile-run'
 alias j++='java-compile-run'
+alias jcr='java-compile-run'
 java-info() {
   java -version
   echo "\$JAVA_HOME:" $JAVA_HOME
 }
 alias which-java='java-info'
-
+java-clean() {
+  find . -type f -name '*.class' -delete
+  # rm -- ./*.class(N)
+}
+alias j-clean='java-clean'
+alias jcl='java-clean'
 # Maven
 #------
 mvnn() {
@@ -1024,7 +1058,7 @@ yq-convert-yaml-to-json() {
 }
 yq-sort() {
   if [[ $# -ne 1 ]]; then
-    echo "Usage: jq-sort <yaml-file-to-sort-alphabetically>"
+    echo "Usage: yq-sort <yaml-file-to-sort-alphabetically>"
     return 1
   fi
   if [[ ! -f "$1" ]]; then
@@ -1033,6 +1067,24 @@ yq-sort() {
   fi
   local tempFile="tmp-$(date +%s).yaml"
   yq 'sort_keys(..)' "$1" > "$tempFile" && command mv -v "$tempFile" "$1" || rm -f "$tempFile"
+}
+yq-strip-commas() {
+  if [[ $# -ne 1 ]]; then
+    echo "Usage: yq-strip-commas <json-file-to-strip-of-trailing-commas>"
+    return 1
+  fi
+  if [[ ! -f "$1" ]]; then
+    echo -e "ERROR: \033[1;31m$1\033[0m file not found"
+    return 1
+  fi
+  local -a flags=(-p=yaml -o=json)
+  prompt-yes-no "Compact output (-I=0)?" && flags+=(-I=0)
+  local tempFile="tmp-$(date +%s).json"
+  yq "${flags[@]}" '.' "$1" >"$tempFile" && command mv -v "$tempFile" "$1" ||
+    {
+      rm -f "$tempFile"
+      return 1
+    }
 }
 timeis() {
   echo -e "----------"
@@ -1113,7 +1165,7 @@ git-push-force-with-lease-with-confirmation() {
     echo -e "CANCELLED git push --force-with-lease --force-if-includes"
     return 1
   fi
-  git push --force-with-lease --force-if-includes
+  git push --force-with-lease --force-if-includes --no-verify
 }
 alias gpf='git-push-force-with-lease-with-confirmation'
 alias gpf!='git-push-force-with-lease-with-confirmation'
@@ -1131,7 +1183,7 @@ git-push-force-with-confirmation() {
     echo -e "CANCELLED git push --force"
     return 1
   fi
-  git push --force
+  git push --force --no-verify
 }
 alias gpF!='git-push-force-with-confirmation'
 # Delete local branch only (usage: gbd localBranchNameToDelete)
@@ -1194,7 +1246,7 @@ git-delete-remote-branch() {
   # echo -e "Deleted \033[1;35mREMOTE\033[0m branch \033[1;31m$branchToDelete\033[0m"
   echo -e "Deleted branch \033[1;31m$branchToDelete\033[0m in \033[1;35mREMOTE\033[0m"
   # git push origin --delete "$branchToDelete"
-  git push origin :"$branchToDelete"
+  git push origin :"$branchToDelete" --no-verify
 }
 alias gbdr='git-delete-remote-branch'
 # Delete both local and remote branch (usage: gbdd branchNameToDeleteInLocalAndRemote)
@@ -1229,7 +1281,7 @@ git-delete-local-and-remote-branch() {
   fi
   echo -e "DELETED branch \033[1;31m$branchToDelete\033[0m in both \033[1;35mLOCAL\033[0m and \033[1;35mREMOTE\033[0m"
   git branch -D "$branchToDelete" # 2>/dev/null
-  git push origin --delete "$branchToDelete"
+  git push origin --delete "$branchToDelete" --no-verify
   if [ "$didGitStash" = true ]; then
     git stash pop
   fi
@@ -1361,7 +1413,148 @@ safe-git-stash-pop() {
     echo -e "\033[1;33mWARNING: Stash conflicts detected in\033[0m \033[1;31m$dir\033[0m (use 'git stash show -p' to see changes && use 'git stash pop' when ready to merge)"
   fi
 }
-gl-repos() {
+# Ask a yes/no question, re-asking until the answer is valid: returns 0 for yes, 1 for no (usage: if prompt-yes-no "Delete it?"; then ...)
+prompt-yes-no() {
+  if [ $# -ne 1 ]; then
+    echo "Usage: prompt-yes-no <question-to-ask>"
+    return 2
+  fi
+  local response
+  while true; do
+    echo -en "$1 [y/n]: "
+    read -r response
+    if [[ "$response" =~ ^[yY]([eE][sS])?$ ]]; then
+      return 0
+    elif [[ "$response" =~ ^[nN][oO]?$ ]]; then
+      return 1
+    fi
+    echo -e "\033[1;31mERROR: Enter 'yes'/'y' or 'no'/'n'\033[0m"
+  done
+}
+# Announce a stash that was deliberately LEFT IN PLACE instead of popped (used by git-update-repos --no-pop)
+# $1 = branch the stash was taken from, $2 = 1 if that branch is STILL checked out (so no 'git checkout' is needed before popping)
+git-stash-left-in-place() {
+  local branch=$1
+  local stillOnBranch=${2:-0}
+  if [ "$stillOnBranch" -eq 1 ]; then
+    echo -e "\033[1;33mStash from \033[1;35m$branch\033[1;33m was NOT popped (use 'git stash list', then 'git stash pop' when ready)\033[0m"
+  else
+    echo -e "\033[1;33mStash from \033[1;35m$branch\033[1;33m was NOT popped (use 'git stash list', then 'git stash pop' after 'git checkout $branch')\033[0m"
+  fi
+}
+# Pop the stash of the repo in the CURRENT directory: returns 0 when it was popped, 1 when it is STILL on the stash stack
+# Note: safe-git-stash-pop prints a warning but still returns 0 when the stash conflicts, so compare refs/stash before and after instead
+git-pop-and-verify-stash() {
+  local dir=$1
+  local stashBefore=$(git rev-parse --quiet --verify refs/stash 2>/dev/null)
+  safe-git-stash-pop "$dir"
+  local stashAfter=$(git rev-parse --quiet --verify refs/stash 2>/dev/null)
+  if [ -n "$stashBefore" ] && [ "$stashBefore" = "$stashAfter" ]; then
+    return 1
+  fi
+  return 0
+}
+# Remember a repo whose stash was NOT popped, so git-update-repos can list them all once every repo has been processed
+# $1 = repo directory, $2 = branch the stash was taken from
+# Note: each repo runs in a subshell, so the list has to travel through $GIT_UPDATE_UNPOPPED_STASHES_FILE rather than a variable
+git-record-unpopped-stash() {
+  if [ -n "$GIT_UPDATE_UNPOPPED_STASHES_FILE" ]; then
+    printf '%s\t%s\n' "$1" "$2" >> "$GIT_UPDATE_UNPOPPED_STASHES_FILE"
+  fi
+}
+# Print every repo recorded by git-record-unpopped-stash (prints nothing when every stash was popped)
+git-print-unpopped-stashes() {
+  local file=$GIT_UPDATE_UNPOPPED_STASHES_FILE
+  if [ -z "$file" ] || [ ! -s "$file" ]; then
+    return 0
+  fi
+  echo -e "\033[1;33mStashes that were NOT popped:\033[0m"
+  local dir branch
+  while IFS=$'\t' read -r dir branch; do
+    echo -e "  \033[1;36m$dir\033[0m (stashed from \033[1;35m$branch\033[0m)"
+  done < "$file"
+  echo -e "\033[1;33mPop each one with 'git stash list', then 'git stash pop' (after 'git checkout <branch>' if that branch is no longer checked out)\033[0m"
+}
+# Resolve the default branch (master/main) of the repo in the CURRENT directory
+# Note: the git_main_branch() override above ALWAYS returns "master", so detect it per-repo instead
+git-default-branch() {
+  local branch ref
+  # The remote's HEAD (e.g. "origin/develop" -> "develop"): trusted as-is for NON master/main defaults, and used as a tie-breaker below
+  local remoteHead=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
+  remoteHead=${remoteHead#origin/}
+  if [ -n "$remoteHead" ] && [ "$remoteHead" != "main" ] && [ "$remoteHead" != "master" ]; then
+    echo "$remoteHead"
+    return 0
+  fi
+  # Find each branch, preferring the remote-tracking ref (kept fresh by git fetch) over the local one
+  local -A refFor
+  for branch in main master; do
+    for ref in "refs/remotes/origin/$branch" "refs/heads/$branch"; do
+      if git show-ref --verify --quiet "$ref"; then
+        refFor[$branch]=$ref
+        break
+      fi
+    done
+  done
+  # Only one of them exists, so there is nothing to disambiguate
+  if [ -n "${refFor[main]}" ] && [ -z "${refFor[master]}" ]; then
+    echo main
+    return 0
+  fi
+  if [ -n "${refFor[master]}" ] && [ -z "${refFor[main]}" ]; then
+    echo master
+    return 0
+  fi
+  # BOTH main and master exist: return whichever one holds the most recent commit
+  if [ -n "${refFor[main]}" ] && [ -n "${refFor[master]}" ]; then
+    local mainDate=$(git log -1 --format=%ct "${refFor[main]}" 2>/dev/null)
+    local masterDate=$(git log -1 --format=%ct "${refFor[master]}" 2>/dev/null)
+    if [ "${mainDate:-0}" -gt "${masterDate:-0}" ]; then
+      echo main
+    elif [ "${masterDate:-0}" -gt "${mainDate:-0}" ]; then
+      echo master
+    else
+      # Same commit date (e.g. one branch is an exact copy of the other): break the tie with the remote's HEAD, otherwise prefer main
+      echo "${remoteHead:-main}"
+    fi
+    return 0
+  fi
+  # NEITHER main nor master exists locally or on the remote
+  if [ -n "$remoteHead" ]; then
+    echo "$remoteHead"
+    return 0
+  fi
+  return 1
+}
+# Update every git repo in the current directory: git stash --include-untracked -> git checkout master/main -> git pull -> git checkout <original-branch> -> git stash pop
+# Pass --checkout-default-branch to REMAIN on master/main instead of checking back out to the original branch (used by gl-repos!)
+# Pass --pop/--no-pop to force/skip the final git stash pop; when omitted it defaults to --no-pop with --checkout-default-branch (the stash
+# belongs to the original branch, NOT to master/main) and to --pop otherwise. A LEFT IN PLACE stash must be popped manually (see git-stash-left-in-place)
+git-update-repos() {
+  local stayOnDefaultBranch=0
+  # -1 = not specified on the command line, so derive it from --checkout-default-branch below
+  local popStash=-1
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --checkout-default-branch) stayOnDefaultBranch=1 ;;
+      --pop) popStash=1 ;;
+      --no-pop) popStash=0 ;;
+      *)
+        echo -e "ERROR: Unknown option \033[1;31m$1\033[0m (expected --checkout-default-branch, --pop or --no-pop)"
+        return 1
+        ;;
+    esac
+    shift
+  done
+  if [ "$popStash" -eq -1 ]; then
+    if [ "$stayOnDefaultBranch" -eq 1 ]; then
+      popStash=0
+    else
+      popStash=1
+    fi
+  fi
+  # Collects the repos whose stash was NOT popped, for the summary printed at the very end (see git-record-unpopped-stash)
+  local GIT_UPDATE_UNPOPPED_STASHES_FILE=$(mktemp)
   for dir in */; do
     # [ -d "$dir" ] || continue
     if [ ! -d "$dir" ]; then
@@ -1372,23 +1565,106 @@ gl-repos() {
     # Wrap the operations for each directory within a subshell ( ... ) to safely isolate directory changes, eliminating the need to track and cd back to $startDir.
     (
       cd "$dir" || exit
-      if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        echo -e "Updating: \033[1;36m$dir\033[0m"
-        local stashed=0
-        if [ -n "$(git status --porcelain)" ]; then
-          git stash --include-untracked >/dev/null 2>&1
-          stashed=1
-        fi
-        git fetch --all --prune --tags --force >/dev/null 2>&1 && git pull --rebase --autostash
-        if [ "$stashed" -eq 1 ]; then
-          safe-git-stash-pop "$dir"
-        fi
-      else
+      if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         echo -e "\033[1;36m$dir\033[0m is NOT a git repository, skipping"
+        exit
+      fi
+      echo -e "Updating: \033[1;36m$dir\033[0m"
+      # Use symbolic-ref (NOT git_current_branch) so a detached HEAD returns empty instead of a commit SHA
+      local currBranch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null)
+      if [ -z "$currBranch" ]; then
+        echo -e "\033[1;33mWARNING: \033[1;36m$dir\033[1;33m is in DETACHED HEAD state, skipping\033[0m"
+        exit
+      fi
+      git fetch --all --prune --tags --force >/dev/null 2>&1
+      local defaultBranch=$(git-default-branch)
+      if [ -z "$defaultBranch" ]; then
+        echo -e "\033[1;33mWARNING: Could NOT determine the master/main branch of \033[1;36m$dir\033[1;33m, skipping\033[0m"
+        exit
+      fi
+      local stashed=0
+      # Only the EMPTINESS of the status matters, so stop at the first line: a repo with a huge untracked directory
+      # (node_modules, build output, ...) prints one line per file, and buffering all of them just to test -n is wasteful
+      if [ -n "$(git status --porcelain | head -n 1)" ]; then
+        git stash --include-untracked >/dev/null 2>&1 && stashed=1
+      fi
+      if [ "$currBranch" != "$defaultBranch" ]; then
+        if ! git checkout "$defaultBranch" >/dev/null 2>&1; then
+          echo -e "\033[1;31mERROR: Failed to checkout $defaultBranch\033[0m"
+          if [ "$stashed" -eq 1 ]; then
+            # The checkout failed, so $currBranch is STILL checked out no matter what --checkout-default-branch asked for
+            if [ "$popStash" -eq 1 ]; then
+              git-pop-and-verify-stash "$dir" || git-record-unpopped-stash "$dir" "$currBranch"
+            else
+              git-stash-left-in-place "$currBranch" 1
+              git-record-unpopped-stash "$dir" "$currBranch"
+            fi
+          fi
+          exit 1
+        fi
+        echo -e "Switched to branch: \033[1;35m$defaultBranch\033[0m"
+      fi
+      # Buffer BOTH streams (git prints its "From <remote>"/branch summary to stderr) and replay them only when the pull FAILS,
+      # so real failures (authentication, rebase conflicts, ...) are still printed while a successful pull stays silent
+      # A pull can print thousands of lines (one per updated ref, per rebased commit, ...), so pipe through tail and keep only the
+      # LAST 10: the fatal/CONFLICT line that explains the failure is at the END, everything before it is progress noise
+      local pullOutput
+      # pipefail (set inside the command substitution's OWN subshell, so it does not leak) makes 'if' test git pull, NOT tail
+      if ! pullOutput=$(set -o pipefail; git pull --rebase --autostash 2>&1 | tail -n 10); then
+        echo -e "\033[1;31mERROR: Failed to pull \033[1;35m$defaultBranch\033[0m"
+        if [ -n "$pullOutput" ]; then
+          # A full 10 lines back means tail almost certainly dropped some, so say so instead of printing a silently clipped log
+          if [ "$(echo "$pullOutput" | wc -l)" -ge 10 ]; then
+            echo -e "\033[1;33m(output truncated to the last 10 lines, run 'git pull' in the repo for the full output)\033[0m" >&2
+          fi
+          echo "$pullOutput" >&2
+        fi
+      fi
+      if [ "$stayOnDefaultBranch" -eq 0 ] && [ "$currBranch" != "$defaultBranch" ]; then
+        if ! git checkout "$currBranch" >/dev/null 2>&1; then
+          echo -e "\033[1;31mERROR: Failed to checkout back to $currBranch (stash left in place, use 'git stash list')\033[0m"
+          if [ "$stashed" -eq 1 ]; then
+            git-record-unpopped-stash "$dir" "$currBranch"
+          fi
+          exit 1
+        fi
+        echo -e "Switched back to branch: \033[1;35m$currBranch\033[0m"
+      fi
+      if [ "$stashed" -eq 1 ]; then
+        # NOTE: when staying on $defaultBranch, popping applies the stash to a DIFFERENT branch than the one it came from (safe-git-stash-pop refuses if it conflicts)
+        if [ "$popStash" -eq 1 ]; then
+          git-pop-and-verify-stash "$dir" || git-record-unpopped-stash "$dir" "$currBranch"
+        else
+          if [ "$stayOnDefaultBranch" -eq 1 ] && [ "$currBranch" != "$defaultBranch" ]; then
+            git-stash-left-in-place "$currBranch"
+          else
+            git-stash-left-in-place "$currBranch" 1
+          fi
+          git-record-unpopped-stash "$dir" "$currBranch"
+        fi
       fi
     )
     echo ""
   done
+  git-print-unpopped-stashes
+  rm -f "$GIT_UPDATE_UNPOPPED_STASHES_FILE"
+}
+gl-repos() {
+  local -a args
+  if prompt-yes-no "STAY on the \033[1;35mmaster/main\033[0m branch of each repo?"; then
+    args+=(--checkout-default-branch)
+  fi
+  if prompt-yes-no "POP from stash once each repo is updated?"; then
+    args+=(--pop)
+  else
+    args+=(--no-pop)
+  fi
+  echo ""
+  git-update-repos "${args[@]}"
+}
+# Same as gl-repos, but WITHOUT the prompts: stays on the master/main branch instead of checking back out to the original branch (any stash is left unpopped)
+gl-repos-reset() {
+  git-update-repos --checkout-default-branch --no-pop
 }
 git-local-only-branches() {
   if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -1537,6 +1813,10 @@ alias grmt='git remote -v'
 # alias greset!='git fetch --all --prune --tags --force && git reset --hard origin/$(git_current_branch) && git clean -fdx'
 # alias greseto!='git fetch --all --prune --tags --force && git reset --hard origin/$(git_current_branch) && git clean -fdx'
 # alias gresetho!='git fetch --all --prune --tags --force && git reset --hard origin/$(git_current_branch) && git clean -fdx'
+alias git-show-quick='git show --compact-summary --oneline'
+alias git-show-full='git show'
+alias gshow-quick='git show --compact-summary --oneline'
+alias gshow-full='git show'
 alias gsth='git stash --include-untracked'
 alias gstp='git stash pop'
 alias gundo1='git reset --mixed HEAD~1'
@@ -1567,8 +1847,10 @@ alias egrep='egrep --color=always -i'
 alias finder='explorer.exe'
 alias open='explorer.exe'
 alias fgrep='fgrep --color=always -i'
-alias g++='g++-13'
-alias gcc='gcc-13'
+alias g++='g++-16'
+alias gcc='gcc-16'
+# alias g++='/opt/local/bin/g++-mp-15' # macOS Intel
+# alias gcc='/opt/local/bin/gcc-mp-15' # macOS Intel
 alias grep='command grep --color=always -i'
 alias grepe='command grep --color=always -iP' # -iE (for FreeBSD/macOS) && -iP (for GNU/Linux) && 'command' to prevent alias expansion for grep alias above
 alias grepp='command grep --color=always -iP'
@@ -1578,6 +1860,7 @@ alias kc='kilo'
 alias ll='command ls -AoF --color=auto'
 alias ls='command ls --color=auto'
 alias lsd='command ls -Aod --color=auto */'
+alias lsda='command ls -Aod --color=auto .*/ */'
 alias mv='command mv -v'
 alias n='npm'
 alias n-outdated='npm outdated'
@@ -1593,6 +1876,7 @@ alias p-upgrade='pnpm upgrade'
 alias p-upgrade-g='pnpm upgrade -g'
 alias port-outdated='sudo port selfupdate && sudo port outdated'
 alias port-update='sudo port selfupdate && sudo port outdated'
+alias port-upgrade='sudo port upgrade outdated'
 alias now='date +"%Y-%m-%d %H:%M:%S"'
 alias rezsh='source ~/.zshrc'
 # alias timeis='date +"%Y-%m-%d@%H:%M:%S"'

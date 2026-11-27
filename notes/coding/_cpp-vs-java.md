@@ -28,6 +28,7 @@
   - [Iterators for Data Structures](#iterators-for-data-structures)
 - [LeetCode](#leetcode)
   - [Data Structures](#data-structures-1)
+  - [Global Variables](#global-variables)
   - [Other](#other)
 - [Math.max() / Math.min()](#mathmax--mathmin)
 - [Return Types](#return-types)
@@ -1286,6 +1287,141 @@ while (++it != s.end()) {
 
 - Always use `std::vector` over an normal array `int arr[]` since you have to provide size upon declaring an array
 - Prefer to use `pair<int, pair<int, int>>` instead of `std::vector` since it is faster (for edge cases where you would use `int[]` in java)
+
+## Global Variables
+
+**Java**
+
+- Can do `this.nums = nums`
+
+```java
+class Solution {
+  private static final int INF = Integer.MAX_VALUE / 2;
+
+  private int m;
+  private int n;
+  private int target;
+  private int[] houses;
+  private int[][] cost;
+  private int[][][] memo;
+
+  public int minCost(int[] houses, int[][] cost, int m, int n, int target) {
+    this.houses = houses;
+    this.cost = cost;
+    this.m = m;
+    this.n = n;
+    this.target = target;
+    // memo[i][prevColor][numNeighbourhoods]
+    // prevColor = 0 means no previous color yet
+    memo = new int[m][n + 1][target + 1];
+    for (int[][] d2 : memo) {
+      for (int[] d1 : d2) {
+        Arrays.fill(d1, -1);
+      }
+    }
+    int result = dp(0, 0, 0);
+    return result >= INF ? -1 : result;
+  }
+
+  private int dp(int i, int prevColor, int numNeighbourhoods) {
+    if (numNeighbourhoods > target) {
+      return INF;
+    }
+    if (i == m) {
+      return numNeighbourhoods == target ? 0 : INF;
+    }
+    if (memo[i][prevColor][numNeighbourhoods] != -1) {
+      return memo[i][prevColor][numNeighbourhoods];
+    }
+    int best = INF;
+    // If currHouse is already painted
+    if (houses[i] != 0) {
+      int existingColor = houses[i];
+      int newNeighborhoods = numNeighbourhoods + (existingColor == prevColor ? 0 : 1);
+      if (newNeighborhoods <= target) {
+        best = dp(i + 1, existingColor, newNeighborhoods);
+      }
+    } else { // currHouse is NOT currently painted
+      // Try every possible color
+      for (int color = 1; color <= n; color++) {
+        int newNeighborhoods = numNeighbourhoods + (color == prevColor ? 0 : 1);
+        if (newNeighborhoods <= target) {
+          int next = dp(i + 1, color, newNeighborhoods);
+          if (next < INF) {
+            best = Math.min(best, cost[i][color - 1] + next);
+          }
+        }
+      }
+    }
+    return memo[i][prevColor][numNeighbourhoods] = best;
+  }
+}
+```
+
+**CPP**
+
+- Pass `nums` as a function parameter by reference: `std::vector<std::vector<int>> &nums`
+- Make a local reference to `nums` with `std::vector<int> const *nums` and `this->nums = &nums;`
+
+```cpp
+class Solution {
+private:
+  int const INF = INT_MAX / 2;
+  int m, n, target;
+
+  // Using pointers to avoid copying the large input vectors
+  std::vector<int> const *houses;
+  std::vector<std::vector<int>> const *cost;
+  // memo[i][prevColor][numNeighbourhoods]
+  std::vector<std::vector<std::vector<int>>> memo;
+
+  int dp(int i, int prevColor, int numNeighbourhoods) {
+    if (numNeighbourhoods > target) {
+      return INF;
+    }
+    if (i == m) {
+      return numNeighbourhoods == target ? 0 : INF;
+    }
+    if (memo[i][prevColor][numNeighbourhoods] != -1) {
+      return memo[i][prevColor][numNeighbourhoods];
+    }
+    int best = INF;
+    // If currHouse is already painted
+    if ((*houses)[i] != 0) {
+      int existingColor = (*houses)[i];
+      int newNeighborhoods = numNeighbourhoods + (existingColor == prevColor ? 0 : 1);
+      if (newNeighborhoods <= target) {
+        best = dp(i + 1, existingColor, newNeighborhoods);
+      }
+    } else {
+      // currHouse is NOT currently painted, try every possible color
+      for (int color = 1; color <= n; color++) {
+        int newNeighborhoods = numNeighbourhoods + (color == prevColor ? 0 : 1);
+        if (newNeighborhoods <= target) {
+          int next = dp(i + 1, color, newNeighborhoods);
+          if (next < INF) {
+            best = std::min(best, (*cost)[i][color - 1] + next);
+          }
+        }
+      }
+    }
+    return memo[i][prevColor][numNeighbourhoods] = best;
+  }
+
+public:
+  int minCost(std::vector<int> &houses, std::vector<std::vector<int>> &cost, int m, int n, int target) {
+    this->houses = &houses;
+    this->cost = &cost;
+    this->m = m;
+    this->n = n;
+    this->target = target;
+    // Initialize 3D std::vector with -1
+    this->memo.assign(m, std::vector<std::vector<int>>(n + 1, std::vector<int>(target + 1, -1)));
+    int result = dp(0, 0, 0);
+    return result >= INF ? -1 : result;
+  }
+};
+```
 
 ## Other
 

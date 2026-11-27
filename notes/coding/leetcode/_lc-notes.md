@@ -2,6 +2,8 @@
 
 - [Table of Contents](#table-of-contents)
 - [Resources](#resources)
+  - [Leetcode Study Patterns](#leetcode-study-patterns)
+  - [Leetcode Solutions](#leetcode-solutions)
 - [Templates](#templates)
 - [Definitions/Terminology](#definitionsterminology)
 - [Edge Cases](#edge-cases)
@@ -28,6 +30,7 @@
   - [Bit Manipulation](#bit-manipulation)
     - [Multiply by 2](#multiply-by-2)
     - [Divide by 2](#divide-by-2)
+    - [Bit Shifting](#bit-shifting)
   - [Bitmask](#bitmask)
     - [Bitmask With All N Bits Set To 1](#bitmask-with-all-n-bits-set-to-1)
     - [Check if the i'th bit is set (to 1) in the binary form of the given number](#check-if-the-ith-bit-is-set-to-1-in-the-binary-form-of-the-given-number)
@@ -46,6 +49,10 @@
   - [Giving Unique ID to Each Subtree (Finding Duplicate Subtrees)](#giving-unique-id-to-each-subtree-finding-duplicate-subtrees)
 - [Binary Search](#binary-search)
   - [lee215's binary search template](#lee215s-binary-search-template)
+  - [Lower Bound](#lower-bound)
+  - [Upper Bound](#upper-bound)
+  - [Epsilon](#epsilon)
+  - [`Arrays.binarySearch`](#arraysbinarysearch)
 - [Binary Search Tree (BST)](#binary-search-tree-bst)
   - [Info](#info)
   - [Code](#code)
@@ -64,7 +71,12 @@
   - [Floating Point Numbers](#floating-point-numbers)
     - [Double Precision/Floating Point Precision Loss](#double-precisionfloating-point-precision-loss)
 - [Dynamic Programming](#dynamic-programming)
+  - [Top Down vs Bottom Up](#top-down-vs-bottom-up)
+    - [Bottom Up](#bottom-up)
+    - [Top Down](#top-down)
+  - [Global Variables](#global-variables)
   - [Array Index Methods](#array-index-methods)
+    - [Both Ends of Array using on `i`](#both-ends-of-array-using-on-i)
   - [1-Indexed Array](#1-indexed-array)
   - [Boolean to Integer Hack](#boolean-to-integer-hack)
   - [Digit DP](#digit-dp)
@@ -82,6 +94,7 @@
   - [2^x that does NOT Overflow](#2x-that-does-not-overflow)
 - [Formulas](#formulas)
   - [Convert 2D Matrix Cell Coordinate (i, j) to Index Number (Flatten 2D Matrix)](#convert-2d-matrix-cell-coordinate-i-j-to-index-number-flatten-2d-matrix)
+    - [Decoding Index Number Back to 2D Matrix Cell](#decoding-index-number-back-to-2d-matrix-cell)
   - [Binary Search on 2D Matrix Using Single Index 'mid'](#binary-search-on-2d-matrix-using-single-index-mid)
   - [Filter out numbers that end with digit `k`](#filter-out-numbers-that-end-with-digit-k)
   - [Flatten 2D Grid to Single Array + Shifting](#flatten-2d-grid-to-single-array--shifting)
@@ -97,7 +110,17 @@
     - [Prim's Algorithm](#prims-algorithm)
   - [Single-Source Shortest Path](#single-source-shortest-path)
     - [Dijkstra's Algorithm](#dijkstras-algorithm)
+      - [Overview](#overview)
+      - [How It Works](#how-it-works)
     - [Bellman-Ford's Algorithm](#bellman-fords-algorithm)
+      - [Overview](#overview-1)
+      - [How It Works](#how-it-works-1)
+      - [Example](#example)
+      - [Implementation](#implementation-1)
+    - [Shortest Path Faster Algorithm (SPFA)](#shortest-path-faster-algorithm-spfa)
+      - [Overview](#overview-2)
+      - [How It Works](#how-it-works-2)
+      - [Worked Example](#worked-example)
   - [All-Pairs Shortest Path](#all-pairs-shortest-path)
     - [Floyd-Warshall's Algorithm](#floyd-warshalls-algorithm)
   - [Topological Sort](#topological-sort)
@@ -106,9 +129,12 @@
   - [Array Wrap Around](#array-wrap-around)
   - [Array Indexing `0` or `1` using `sign`](#array-indexing-0-or-1-using-sign)
   - [Bitwise OR `|` for True/False](#bitwise-or--for-truefalse)
+  - [`char`](#char)
   - [Constants](#constants)
+  - [Convert String to Int (for time purposes)](#convert-string-to-int-for-time-purposes)
   - [Division](#division)
     - [Ceil Division](#ceil-division)
+    - [Ceil Division for Median](#ceil-division-for-median)
   - [Flatten 2D Matrix into Stateful String and Check Neighbours of currCell](#flatten-2d-matrix-into-stateful-string-and-check-neighbours-of-currcell)
   - [Index Matching for Modulo Pair Groups](#index-matching-for-modulo-pair-groups)
   - [Index Shifting When Deleting an Element](#index-shifting-when-deleting-an-element)
@@ -117,6 +143,7 @@
   - [Use 0 instead of -1 if TLE](#use-0-instead-of--1-if-tle)
   - [Uses of 3D array `int[][][]`](#uses-of-3d-array-int)
 - [Heap Priority Queue](#heap-priority-queue)
+  - [Complexity Analysis](#complexity-analysis)
   - [K'th Largest](#kth-largest)
   - [K'th Smallest](#kth-smallest)
   - [Index Heap/Index Priority Queue](#index-heapindex-priority-queue)
@@ -244,6 +271,7 @@
   - [Substrings + Palindrome](#substrings--palindrome)
   - [Strings/Substrings](#stringssubstrings)
   - [Array Indexing for Single Pass Forwards + Backwards](#array-indexing-for-single-pass-forwards--backwards)
+  - [Build Longest Common Subsequence (LCS) from Memo](#build-longest-common-subsequence-lcs-from-memo)
   - [Longest Palindromic Substring / Longest Common Subsequence](#longest-palindromic-substring--longest-common-subsequence)
     - [Bottom Up DP](#bottom-up-dp)
       - [Method 1](#method-1)
@@ -254,6 +282,7 @@
   - [Dynamic Programming Time Complexity](#dynamic-programming-time-complexity)
 - [TreeMap](#treemap)
 - [TreeSet](#treeset)
+- [Trie](#trie)
 - [Union Find](#union-find)
   - [Path Compression](#path-compression)
   - [Union by Rank](#union-by-rank)
@@ -268,9 +297,23 @@
 - [TopCoder](https://www.topcoder.com/thrive/)
 - [Leetcode Patterns](https://seanprashad.com/leetcode-patterns/)
 
-- [Google Sheets - Thita Patterns](https://docs.google.com/spreadsheets/d/1EEYzyD_483B-7CmWxsJB_zycdv4Y5dxnzcoEQtaIfuk/edit?gid=329533698#gid=329533698)
+https://github.com/thuva4/Algorithms
+
+https://thuva4.github.io/Algorithms
+
+https://github.com/me-shaon/Algorithms_Example/blob/master/BellmanFord/Java/BellmanFord.java
+
+https://leetcode.com/problemset/all/
+
+https://github.com/liquidslr/leetcode-company-wise-problems
+
+## Leetcode Study Patterns
 
 https://docs.google.com/spreadsheets/d/1EEYzyD_483B-7CmWxsJB_zycdv4Y5dxnzcoEQtaIfuk/edit?gid=329533698#gid=329533698
+
+https://thita.ai/dsa-patterns-sheet
+
+https://neetcode.io/practice/practice/allNC
 
 https://rutvij26.github.io/leetcode-wiki/
 
@@ -283,6 +326,12 @@ https://leetcode-cheatsheet.vercel.app/
 https://www.enkr1.com/interview_preparation_materials/
 
 https://zerotomastery.io/cheatsheets/data-structures-and-algorithms-cheat-sheet/
+
+## Leetcode Solutions
+
+https://leetcode.doocs.org/en/lc/1/
+
+https://leetcode.ca/
 
 # Templates
 
@@ -364,13 +413,17 @@ int main() {
 
 ## Array/List
 
-- Empty array/list
-- An array/list of empty strings `''`
+Empty array/list
+
+An array/list of empty strings `''`
 
 ## Integers
 
-- If we have negatives, then CANNOT use `Integer.MIN_VALUE`
-  - Instead just initialise it to first value of values array given i.e. `int result = vals[0];`
+If we have negatives, then CANNOT use `Integer.MIN_VALUE`
+
+- Instead just initialise it to first value of values array given i.e. `int result = vals[0];`
+
+In Java, `Double.MIN_VALUE` is actually a positive number, so we have to use `-Double.MAX_VALUE` or `Double.NEGATIVE_INFINITY`
 
 ## Graph
 
@@ -817,6 +870,25 @@ int a = 10;
 int b = (a >> 1); // b = 5
 ```
 
+### Bit Shifting
+
+| Operator | Name                 | Fills vacated bits with                           | Effect on int                                              |
+| -------- | -------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| `<<`     | left shift           | 0                                                 | multiplies by 2n2n                                         |
+| `>>`     | signed right shift   | the sign bit (0 for non-negative, 1 for negative) | divides by 2n2n, rounding toward −∞−∞ — **preserves sign** |
+| `>>>`    | unsigned right shift | always 0                                          | divides by 2n2n as if the value were unsigned              |
+
+```java
+int a =  16;  // binary ...0001_0000
+int b = -16;  // binary ...1111_0000 (two's complement)
+
+a >>  2       //   4   (0000_0100)
+a >>> 2       //   4   (same, positive)
+
+b >>  2       //  -4   (sign-preserving arithmetic shift)
+b >>> 2       // 1073741820  (high bits filled with 0s)
+```
+
 ## Bitmask
 
 Note we can only use bitmask if there are `<= 32` or `<= 64` elements
@@ -1174,19 +1246,112 @@ Interesting application to find "exact" number
 
 Note: Ensure `right` is 1 index AFTER maximum, e.g. `nums.length` and NOT `nums.length - 1`
 
+## Lower Bound
+
+Lower-bound search finds/returns FIRST index where condition becomes TRUE (**find first index where a value is greater than or equal to the target**)
+
 ```java
 int left = 0;
-int right = nums.length; // right can also be *std::max_element(nums.begin(), nums.end())
+int right = nums.length; // right is an EXCLUSIVE upper bound (index, not value) - keep it as nums.length
 while (left < right) {
+  // int mid = (left + right) >>> 1;
   int mid = left + (right - left) / 2;
-  if (condition) { // if (condition >= k)
-    right = mid;
+  if (condition(nums[mid])) {  // e.g. nums[mid] >= k
+    right = mid;               // mid COULD be the answer (first true), keep it - search [left, mid]
   } else {
-    left = mid + 1;
+    left = mid + 1;            // mid is NOT the answer (already false), exclude it - search [mid+1, right]
   }
 }
-return left;
+return left == nums.length ? -1 : left; // return FIRST index where condition is TRUE, or nums.length if none
+// return left;
 ```
+
+## Upper Bound
+
+Upper-bound search finds/returns FIRST index where the condition becomes FALSE (**finds first index where a value greater than the target appears**)
+
+```java
+int left = 0, right = nums.length;
+while (left < right) {
+  int mid = left + (right - left) / 2;
+  if (condition(nums[mid])) {  // e.g. nums[mid] <= k
+    left = mid + 1;            // mid is NOT the answer, exclude it
+  } else {
+    right = mid;               // mid COULD be the answer, keep it
+  }
+}
+return left;                   // return FIRST index where condition is FALSE, or nums.length if ALL are true (no element > k)
+// return (left - 1)           // To find LAST index where is condition is TRUE
+```
+
+To find LAST index where is condition is TRUE use `return left - 1`
+
+## Epsilon
+
+See
+
+- 2137.pour-water-between-buckets-to-make-water-levels-equal
+- 644.maximum-average-subarray-ii (Binary Search + Epsilon + Sliding Window)
+
+```java
+class Solution {
+  int[] buckets;
+  int loss;
+
+  public double equalizeWater(int[] buckets, int loss) {
+    this.buckets = buckets;
+    this.loss = loss;
+    double l = 0, r = Arrays.stream(buckets).max().getAsInt();
+    while (r - l > 1e-5) {
+      double mid = l + (r - l) / 2;
+      if (check(mid)) {
+        l = mid + 1;
+      } else {
+        r = mid;
+      }
+    }
+    return l - 1;
+  }
+
+  private boolean check(double v) {
+    double a = 0;
+    double b = 0;
+    for (int bucketVol : buckets) {
+      if (bucketVol > v) {
+        a += bucketVol - v; // pour "bucketVol - v" gallons out of currBucket since it has volume > v
+      } else {
+        // currBucket needs "v - bucketVol" gallons of water, but due to loss, we need to pour out more than that
+        // Let k = amount of water poured into currBucket but due to loss only (100 - loss)% of k will be received by the currBucket
+        // (100 - loss)% of k = v - bucketVol
+        // (100 - loss)/100 * k = v - bucketVol
+        // k = (v - bucketVol) * 100 / (100 - loss);
+        b += (v - bucketVol) * 100 / (100 - loss);
+      }
+    }
+    return a >= b;
+  }
+}
+```
+
+## `Arrays.binarySearch`
+
+index of the search key, if it is contained in the array; otherwise, (-(insertion point) - 1). The insertion point is defined as the point at which the key would be inserted into the array: the index of the first element greater than the key, or a.length if all elements in the array are less than the specified key. Note that this guarantees that the return value will be >= 0 if and only if the key is found.
+
+`Arrays.binarySearch` returns `(-(insertion point) - 1)` which the negative value of the **`index of the first element greater than the key`**
+
+```java
+// nums = [0, 5, 10]
+int i = Arrays.binarySearch(nums, 7)
+i = -3
+
+// i = (-insertionPoint) - 1
+// insertionPoint = - i - 1
+// insertionPoint = -(-3) - 1 = 3 - 1 = 2
+// insertionPoint = 3 - 1
+// insertionPoint = 2
+```
+
+See 911.online-election
 
 # Binary Search Tree (BST)
 
@@ -1736,13 +1901,271 @@ while (lo + epsilon < hi) { // while (lo + 1e-6 < hi) {
 
 # Dynamic Programming
 
-Easier to understand when looking at **Top Down** (DFS) version **FIRST** before looking at **Bottom Up** version
-
-Top Down is essentially dfs with memoisation
+## Top Down vs Bottom Up
 
 The space complexity of a Bottom Up approach will typically be lower than a Top Down approach, since it does NOT need to store the full recursive call stack
 
 The time complexities of BOTH Bottom Up and Top Down approaches will be similar
+
+```java
+public class DynamicProgramming2D {
+
+  // ------------------------- Top Down (Memoisation) -------------------------
+  // Typically called with starting indices (0,0) and a memo array filled with sentinel values.
+  public int topDown(int[][] grid, int i, int j, int[][] memo) {
+    int m = grid.length;
+    int n = grid[0].length;
+    // Base case: reached bottom-right corner
+    if (i == m - 1 && j == n - 1) {
+      return grid[i][j];
+    }
+    // Out of bounds (if the problem allows only down/right moves)
+    if (i >= m || j >= n) {
+      return Integer.MAX_VALUE; // or appropriate sentinel
+    }
+    // Check memo
+    if (memo[i][j] != -1) {
+      return memo[i][j];
+    }
+    // Compute value from subproblems (example: min of down and right)
+    int down = topDown(grid, i + 1, j, memo);
+    int right = topDown(grid, i, j + 1, memo);
+    // Combine results (specific recurrence goes here)
+    return memo[i][j] = grid[i][j] + Math.min(down, right);
+  }
+
+  // ------------------------- Bottom Up (Tabulation) -------------------------
+  // Fills a 2D table from bottom-right to top-left.
+  public int bottomUp(int[][] grid) {
+    int m = grid.length;
+    int n = grid[0].length;
+
+    // dp[i][j] = min path sum from (i,j) to (m-1,n-1)
+    // We use size (m+1) x (n+1) for padding.
+    int[][] dp = new int[m + 1][n + 1];
+
+    // Initialize the last row and last column (the padding beyond the grid)
+    // with a large value, because from there you cannot move into the grid.
+    for (int i = 0; i <= m; i++) {
+      dp[i][n] = Integer.MAX_VALUE; // column n is out of bounds
+    }
+    for (int j = 0; j <= n; j++) {
+      dp[m][j] = Integer.MAX_VALUE; // row m is out of bounds
+    }
+
+    // Special case: the cell just to the right or below the bottom-right corner
+    // must be 0 because moving from (m-1,n-1) to either of those is like "stopping".
+    // Actually, we need dp[m-1][n] or dp[m][n-1] to be 0 when we are at (m-1,n-1).
+    // A common trick is to set one of them to 0 and the other to INF, or handle the base directly.
+    // Here we handle the bottom-right cell explicitly after filling.
+
+    // Fill the table from bottom-right to top-left
+    for (int i = m - 1; i >= 0; i--) {
+      for (int j = n - 1; j >= 0; j--) {
+        if (i == m - 1 && j == n - 1) {
+          dp[i][j] = grid[i][j];
+        } else {
+          int down = dp[i + 1][j];
+          int right = dp[i][j + 1];
+          dp[i][j] = grid[i][j] + Math.min(down, right);
+        }
+      }
+    }
+
+    return dp[0][0];
+  }
+
+  // ------------------------------ Example Usage ------------------------------
+  public static void main(String[] args) {
+    int[][] grid = {
+      { 1, 3, 1 },
+      { 1, 5, 1 },
+      { 4, 2, 1 }
+    };
+
+    DynamicProgramming2D solver = new DynamicProgramming2D();
+
+    // Top-down: initialize memo with -1
+    int m = grid.length, n = grid[0].length;
+    int[][] memo = new int[m][n];
+    for (int i = 0; i < m; i++)
+      java.util.Arrays.fill(memo[i], -1);
+
+    int resultTopDown = solver.topDown(grid, 0, 0, memo);
+    int resultBottomUp = solver.bottomUp(grid);
+
+    System.out.println("Top-down result: " + resultTopDown);
+    System.out.println("Bottom-up result: " + resultBottomUp);
+  }
+}
+```
+
+### Bottom Up
+
+Bottom Up goes from `Bottom-Right` to `Top-Left`
+
+Each Bottom Up call looks at the cells to the RIGHT and BELOW it
+
+```
+     col0  col1  col2  col3  col4
+row0  ● ← ● ← ● ← ● ← ●
+      ↑   ↑   ↑   ↑   ↑
+row1  ● ← ● ← ● ← ● ← ●
+      ↑   ↑   ↑   ↑   ↑
+row2  ● ← ● ← ● ← ● ← ●
+      ↑   ↑   ↑   ↑   ↑
+row3  ● ← ● ← ● ← ● ← ●
+      ↑   ↑   ↑   ↑   ↑
+row4  ●   ●   ●   ●   ●   (base cases along bottom and right edges)
+```
+
+### Top Down
+
+Top Down is essentially dfs with memoisation
+
+```
+     col0  col1  col2  col3  col4
+row0  • →   →    →    →    →      (calls move right and down)
+row1  ↓     ↘    ↘    ↘    ↘
+row2  ↓     ↓    ↘    ↘    ↘
+row3  ↓     ↓    ↓    ↘    ↘
+row4  ↓     ↓    ↓    ↓    •      ← base cases reached
+```
+
+## Global Variables
+
+**Java**
+
+- Can do `this.nums = nums`
+
+```java
+class Solution {
+  private static final int INF = Integer.MAX_VALUE / 2;
+
+  private int m;
+  private int n;
+  private int target;
+  private int[] houses;
+  private int[][] cost;
+  private int[][][] memo;
+
+  public int minCost(int[] houses, int[][] cost, int m, int n, int target) {
+    this.houses = houses;
+    this.cost = cost;
+    this.m = m;
+    this.n = n;
+    this.target = target;
+    // memo[i][prevColor][numNeighbourhoods]
+    // prevColor = 0 means no previous color yet
+    memo = new int[m][n + 1][target + 1];
+    for (int[][] d2 : memo) {
+      for (int[] d1 : d2) {
+        Arrays.fill(d1, -1);
+      }
+    }
+    int result = dp(0, 0, 0);
+    return result >= INF ? -1 : result;
+  }
+
+  private int dp(int i, int prevColor, int numNeighbourhoods) {
+    if (numNeighbourhoods > target) {
+      return INF;
+    }
+    if (i == m) {
+      return numNeighbourhoods == target ? 0 : INF;
+    }
+    if (memo[i][prevColor][numNeighbourhoods] != -1) {
+      return memo[i][prevColor][numNeighbourhoods];
+    }
+    int best = INF;
+    // If currHouse is already painted
+    if (houses[i] != 0) {
+      int existingColor = houses[i];
+      int newNeighborhoods = numNeighbourhoods + (existingColor == prevColor ? 0 : 1);
+      if (newNeighborhoods <= target) {
+        best = dp(i + 1, existingColor, newNeighborhoods);
+      }
+    } else { // currHouse is NOT currently painted
+      // Try every possible color
+      for (int color = 1; color <= n; color++) {
+        int newNeighborhoods = numNeighbourhoods + (color == prevColor ? 0 : 1);
+        if (newNeighborhoods <= target) {
+          int next = dp(i + 1, color, newNeighborhoods);
+          if (next < INF) {
+            best = Math.min(best, cost[i][color - 1] + next);
+          }
+        }
+      }
+    }
+    return memo[i][prevColor][numNeighbourhoods] = best;
+  }
+}
+```
+
+**CPP**
+
+- Pass `nums` as a function parameter by reference: `std::vector<std::vector<int>> &nums`
+- Make a local reference to `nums` with `std::vector<int> const *nums` and `this->nums = &nums;`
+
+```cpp
+class Solution {
+private:
+  int const INF = INT_MAX / 2;
+  int m, n, target;
+
+  // Using pointers to avoid copying the large input vectors
+  std::vector<int> const *houses;
+  std::vector<std::vector<int>> const *cost;
+  // memo[i][prevColor][numNeighbourhoods]
+  std::vector<std::vector<std::vector<int>>> memo;
+
+  int dp(int i, int prevColor, int numNeighbourhoods) {
+    if (numNeighbourhoods > target) {
+      return INF;
+    }
+    if (i == m) {
+      return numNeighbourhoods == target ? 0 : INF;
+    }
+    if (memo[i][prevColor][numNeighbourhoods] != -1) {
+      return memo[i][prevColor][numNeighbourhoods];
+    }
+    int best = INF;
+    // If currHouse is already painted
+    if ((*houses)[i] != 0) {
+      int existingColor = (*houses)[i];
+      int newNeighborhoods = numNeighbourhoods + (existingColor == prevColor ? 0 : 1);
+      if (newNeighborhoods <= target) {
+        best = dp(i + 1, existingColor, newNeighborhoods);
+      }
+    } else {
+      // currHouse is NOT currently painted, try every possible color
+      for (int color = 1; color <= n; color++) {
+        int newNeighborhoods = numNeighbourhoods + (color == prevColor ? 0 : 1);
+        if (newNeighborhoods <= target) {
+          int next = dp(i + 1, color, newNeighborhoods);
+          if (next < INF) {
+            best = std::min(best, (*cost)[i][color - 1] + next);
+          }
+        }
+      }
+    }
+    return memo[i][prevColor][numNeighbourhoods] = best;
+  }
+
+public:
+  int minCost(std::vector<int> &houses, std::vector<std::vector<int>> &cost, int m, int n, int target) {
+    this->houses = &houses;
+    this->cost = &cost;
+    this->m = m;
+    this->n = n;
+    this->target = target;
+    // Initialize 3D std::vector with -1
+    this->memo.assign(m, std::vector<std::vector<int>>(n + 1, std::vector<int>(target + 1, -1)));
+    int result = dp(0, 0, 0);
+    return result >= INF ? -1 : result;
+  }
+};
+```
 
 ## Array Index Methods
 
@@ -1781,6 +2204,14 @@ for (int i = n - 2; i >= 0; i--) {
   }
 }
 ```
+
+### Both Ends of Array using on `i`
+
+Start `i = 0` and use `n - 1 - i` or `n - i - 1` to start from both ends
+
+End/terminal condition: `if (i >= n / 2) { return 0; }`
+
+See 3429.paint-house-iv
 
 ## 1-Indexed Array
 
@@ -1824,6 +2255,8 @@ int dp(int i, int isCurrDigitBound) {
   //...
 }
 ```
+
+Also see `for (char c : Integer.toString(charCount).toCharArray()) {` in 443.string-compression
 
 ## Handling Edge Cases for Memoisation
 
@@ -1973,7 +2406,22 @@ Problem: Integer overflow/underflow with `Integer.MIN_VALUE` and `Integer.MAX_VA
 
 Solution: Return sentinel value of `Integer.MIN_VALUE / 2` and `Integer.MAX_VALUE / 2`
 
-See: 3473.sum-of-k-subarrays-with-length-at-least-m.java
+See
+
+- 3473.sum-of-k-subarrays-with-length-at-least-m
+- 3573.best-time-to-buy-and-sell-stock-v
+
+```java
+// Custom Sentinel Negative Value
+private static final int NEG_INF = Integer.MIN_VALUE / 2;
+private static final int NEG_INF = Integer.MIN_VALUE / 4;
+
+private static final long NEG_INF = Long.MIN_VALUE / 2;
+private static final long NEG_INF = Long.MIN_VALUE / 4;
+
+private static final int NEG_INF = (int) -1e9;  // -1_000_000_000
+private static final long NEG_INF = (long) -1e14;
+```
 
 ## Common Causes of Errors
 
@@ -2043,6 +2491,26 @@ int cellToIndex(int i, int j) {
 int cellToIndex(int x, int y) {
   return x * n + y;
 }
+
+int encodeCell(int row, int col) {
+  return row * numCols + col;
+}
+```
+
+```
+# Example of a 3x3 matrix
+encoded:  0   1   2
+          3   4   5
+          6   7   8
+```
+
+### Decoding Index Number Back to 2D Matrix Cell
+
+To recover (row, col) from an encoded cell, you invert the formula:
+
+```java
+int decodedRow = encodedCell / cols;   // integer division → row
+int decodedCol = encodedCell % cols;   // remainder        → col
 ```
 
 ## Binary Search on 2D Matrix Using Single Index 'mid'
@@ -2166,6 +2634,8 @@ int mid = left + (right - left) / 2;
 
 # Graph
 
+See 743.network-delay-time/743.network-delay-time
+
 ## Data Structure
 
 > `List<Integer>[]` is preferred over `Map<Integer, List<Integer>>`
@@ -2173,6 +2643,7 @@ int mid = left + (right - left) / 2;
 Possible data structures:
 
 - `List<Integer>[]`
+- `List<int[]>[]`
 - `Map<Integer, List<Integer>>` or `Map<Integer, List<int[]>>`
 - `List<List<Integer>>` or `List<List<int[]>>`
 
@@ -2185,6 +2656,30 @@ for (int i = 0; i < n; i++) {
 for (int[] e : edges) {
   graph[e[0]].add(e[1]);
   graph[e[1]].add(e[0]);
+}
+```
+
+```java
+class Solution {
+  List<int[]>[] adjList;
+
+  public int networkDelayTime(int[][] times, int n, int k) {
+    // Build the adjacency list
+    this.adjList = new List[n + 1];
+    for (int i = 1; i <= n; i++) {
+      adjList[i] = new ArrayList<>();
+    }
+    for (int[] time : times) {
+      int source = time[0];
+      int dest = time[1];
+      int travelTime = time[2];
+      adjList[source].add(new int[] { dest, travelTime });
+    }
+    // Sort edges in ascending order of travel time
+    for (int node = 1; node <= n; node++) {
+      Collections.sort(adjList[node], (a, b) -> Integer.compare(a[1], b[1]));
+    }
+  }
 }
 ```
 
@@ -2350,22 +2845,35 @@ Complexity
 
 ### Dijkstra's Algorithm
 
-Dijkstra's Algorithm solves the "single-source shortest path" problem in a weighted directed graph with **non-negative** weight edges
+> Dijkstra's Algorithm solves the "single-source shortest path" problem in a weighted directed graph with **non-negative** weight edges
 
 Use **Heap Priority Queue** and push starting node onto `pq` initially
 
 - Pop currNode from `pq`
-- Visited adjacent neighbours and push (neiNode, neiWeight) onto pq
-- Break if you pop endNode from pq
+- Visited adjacent neighbours and push `(neiNode, neiWeight)` onto `pq`
+- Break if you pop `endNode` from `pq`
 
-Complexity
+Complexity Analysis:
 
-- Time Complexity: `O(E + (V * log(V))`
-  - Creating graph costs `O(E)`
-  - We visit all nodes in graph and push each node onto pq costing `O(log(V))`, hence `O(V * log(V))`
-- Space Complexity: `O(V + E)`
-  - Storing graph costs `O(V + E)`
-  - PQ costs `O(V)`
+Time Complexity: `O(E + (V * log(V))`
+
+- Creating graph costs `O(E)`
+- We visit all nodes in graph and push each node onto pq costing `O(log(V))`, hence `O(V * log(V))`
+
+Space Complexity: `O(V + E)`
+
+- Storing graph costs `O(V + E)`
+- PQ costs `O(V)`
+
+#### Overview
+
+Dijkstra's Algorithm is a greedy graph algorithm that finds the shortest path from a single source vertex to all other vertices in a weighted graph with non-negative edge weights. Developed by Edsger W. Dijkstra in 1956 and published in 1959, it is one of the most important and widely used algorithms in computer science. The algorithm works by iteratively selecting the unvisited vertex with the smallest known distance, updating the distances of its neighbors, and marking it as visited.
+
+When implemented with a priority queue (min-heap), Dijkstra's Algorithm achieves O((V+E) log V) time complexity, making it efficient for sparse graphs. It is the foundation for many real-world routing and navigation systems.
+
+#### How It Works
+
+Dijkstra's Algorithm initializes the distance to the source as 0 and all other distances as infinity. It uses a priority queue to always process the vertex with the smallest tentative distance next. For each processed vertex, it examines all outgoing edges and relaxes them -- if a shorter path to a neighbor is found through the current vertex, the neighbor's distance is updated. Once a vertex is dequeued and processed, its shortest distance is finalized.
 
 ```java
 class Solution {
@@ -2459,13 +2967,222 @@ class Solution {
 
 ### Bellman-Ford's Algorithm
 
-Bellman-Ford's Algorithm solves the "single-source shortest path" problem in a weighted directed graph with **negative** weight edges
+> Bellman-Ford's Algorithm solves the "single-source shortest path" problem in a weighted directed graph with **negative** weight edges
 
 [Resource - cp-algorithms](https://cp-algorithms.com/graph/bellman_ford.html)
+
+Bellman–Ford works by:
+
+- Relaxing (updating) all edges repeatedly.
+- Each relaxation tries to improve the shortest distance to a node using one more edge.
+- After `n - 1` rounds, all shortest paths are guaranteed to be found (because the longest simple path has at most `n - 1` edges).
+
+Once distances are finalized:
+
+- The maximum distance tells us when the last node receives the signal.
+- If any node is still unreachable (`INF`), return `-1`
+
+Complexity Analysis:
+
+- Time Complexity: O(VE)
+- Space Complexity: O(V)
+
+#### Overview
+
+The Bellman-Ford Algorithm computes the shortest paths from a single source vertex to all other vertices in a weighted directed graph. Unlike Dijkstra's Algorithm, Bellman-Ford can handle graphs with negative edge weights and is capable of detecting negative-weight cycles -- cycles whose total weight is negative, which would make shortest paths undefined. The algorithm works by repeatedly relaxing all edges, guaranteeing that after V-1 iterations (where V is the number of vertices), all shortest path distances have been correctly computed.
+
+Named after Richard Bellman and Lester Ford Jr., this algorithm is fundamental in network routing (used in the distance-vector routing protocol RIP) and serves as a subroutine in Johnson's Algorithm for all-pairs shortest paths.
+
+#### How It Works
+
+Bellman-Ford initializes all distances to infinity except the source (distance 0). It then performs `V-1` iterations, where each iteration relaxes every edge in the graph. Relaxing an edge `(u, v)` with weight `w` means checking if `dist[u] + w < dist[v]`, and if so, updating `dist[v]`. After `V-1` iterations, if any edge can still be relaxed, the graph contains a negative-weight cycle.
+
+#### Example
+
+Consider the following weighted directed graph:
+
+```
+        6        -1
+    A -----> B ------> C
+    |        ^         |
+    |  7     | -2      | 5
+    v        |         v
+    D -----> E <------ C
+        8        5
+
+    A --7--> D --8--> E ---(-2)--> B
+```
+
+Edge list (with weights):
+
+```
+(A, B, 6), (A, D, 7), (B, C, -1), (C, E, 5), (D, E, 8), (E, B, -2)
+```
+
+**Bellman-Ford from source `A`:**
+
+Initial distances: `A=0, B=inf, C=inf, D=inf, E=inf`
+
+**Iteration 1:** (Relax all edges)
+
+| Edge     | Check          | Update?   | Distances                       |
+| -------- | -------------- | --------- | ------------------------------- |
+| (A,B,6)  | 0+6=6 < inf    | Yes, B=6  | `A=0, B=6, C=inf, D=inf, E=inf` |
+| (A,D,7)  | 0+7=7 < inf    | Yes, D=7  | `A=0, B=6, C=inf, D=7, E=inf`   |
+| (B,C,-1) | 6+(-1)=5 < inf | Yes, C=5  | `A=0, B=6, C=5, D=7, E=inf`     |
+| (C,E,5)  | 5+5=10 < inf   | Yes, E=10 | `A=0, B=6, C=5, D=7, E=10`      |
+| (D,E,8)  | 7+8=15 > 10    | No        | `A=0, B=6, C=5, D=7, E=10`      |
+| (E,B,-2) | 10+(-2)=8 > 6  | No        | `A=0, B=6, C=5, D=7, E=10`      |
+
+**Iteration 2:** (Relax all edges again)
+
+| Edge      | Check                   | Update? | Distances                  |
+| --------- | ----------------------- | ------- | -------------------------- |
+| All edges | No further improvements | No      | `A=0, B=6, C=5, D=7, E=10` |
+
+**Negative cycle check (Iteration V):** No edge can be relaxed further, so no negative cycle exists.
+
+Result: Shortest distances from A: `A=0, B=6, C=5, D=7, E=10`
+
+#### Implementation
+
+```java
+int[] BellmanFord(int[][] graph, int src) {
+  int V = this.V; // number of vertices in graph
+  int E = graph.length; // number of edges in graph
+  int[] dist = new int[V];
+  // Step 1: Initialize distances from src to all other vertices as INF
+  Arrays.fill(dist, Integer.MAX_VALUE);
+  dist[src] = 0;
+  // Step 2: Relax all edges |V| - 1 times
+  // A simple shortest path from src to any other vertex can have at-most |V| - 1 edges
+  for (int i = 1; i < V; i++) {
+    for (int j = 0; j < E; j++) {
+      int u = graph[j][0];
+      int v = graph[j][1];
+      int weight = graph[j][2];
+      if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
+        dist[v] = dist[u] + weight;
+      }
+    }
+  }
+  // Step 3: Check for negative-weight cycles
+  // The above step guarantees shortest distances if graph does NOT contain negative weight cycle. If we get a shorter path, then there is a cycle.
+  for (int j = 0; j < E; ++j) {
+    int u = graph[j][0];
+    int v = graph[j][1];
+    int weight = graph[j][2];
+    if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
+      System.out.println("Graph contains negative weight cycle");
+      return new int[] { -1 }; // Indicate negative cycle
+    }
+  }
+  printArr(src, dist);
+  return dist;
+}
+
+void printArr(int src, int[] dist) {
+  System.out.println("Vertex Distance from Source: " + src);
+  for (int i = 0; i < dist.length; ++i) {
+    System.out.println(i + " -> " + dist[i]);
+  }
+}
+```
+
+### Shortest Path Faster Algorithm (SPFA)
+
+SPFA (Shortest Path Faster Algorithm) is an optimized version of Bellman–Ford.
+
+Instead of relaxing all edges every time, we:
+
+- Only re-process nodes whose distance was actually improved
+- Use a queue to propagate distance updates efficiently
+
+Whenever a node’s shortest time decreases, its neighbors might also get a shorter path - so we push that node into the queue.
+
+This avoids unnecessary work and is usually much faster in practice.
+
+#### Overview
+
+SPFA is an optimization of the Bellman-Ford algorithm for finding single-source shortest paths. It uses a queue to process only vertices whose distances have been updated, avoiding redundant relaxation of edges. On average, SPFA runs much faster than Bellman-Ford, though it has the same worst-case complexity of O(VE). SPFA can handle negative edge weights and is widely used in competitive programming, particularly in the Chinese competitive programming community where it originated.
+
+#### How It Works
+
+1. Initialize distances: source = 0, all others = infinity.
+2. Push the source into a queue and mark it as in-queue.
+3. While the queue is not empty, dequeue a vertex u and relax all its outgoing edges.
+4. If a neighbor v's distance is improved `(dist[u] + w < dist[v])`, update it and add v to the queue if not already there.
+5. The algorithm terminates when no more improvements can be made.
+
+To detect negative cycles, count the number of times each vertex enters the queue. If any vertex enters more than V times, a negative cycle exists.
+
+Input format: [n, m, src, u1, v1, w1, ...]. Output: distance from src to vertex n-1, or -1 if unreachable.
+
+#### Worked Example
+
+```
+Graph with 5 vertices, source = 0:
+    0 --(1)--> 1
+    0 --(4)--> 2
+    1 --(2)--> 2
+    1 --(6)--> 3
+    2 --(3)--> 3
+    3 --(1)--> 4
+```
+
+**Initial:** dist = [0, INF, INF, INF, INF]. Queue = [0].
+
+**Dequeue 0:** Relax edges.
+
+- dist[1] = min(INF, 0+1) = 1. Enqueue 1.
+- dist[2] = min(INF, 0+4) = 4. Enqueue 2.
+  Queue = [1, 2].
+
+**Dequeue 1:** Relax edges.
+
+- dist[2] = min(4, 1+2) = 3. (2 already in queue, no re-enqueue needed.)
+- dist[3] = min(INF, 1+6) = 7. Enqueue 3.
+  Queue = [2, 3].
+
+**Dequeue 2:** Relax edges.
+
+- dist[3] = min(7, 3+3) = 6. (3 already in queue.)
+  Queue = [3].
+
+**Dequeue 3:** Relax edges.
+
+- dist[4] = min(INF, 6+1) = 7. Enqueue 4.
+  Queue = [4].
+
+**Dequeue 4:** No outgoing edges. Queue empty.
+
+**Final distances:** [0, 1, 3, 6, 7].
+
+Shortest path to vertex 4: 0 -> 1 -> 2 -> 3 -> 4 with distance 7.
 
 ## All-Pairs Shortest Path
 
 ### Floyd-Warshall's Algorithm
+
+`Floyd–Warshall` is an all-pairs shortest path algorithm:
+
+- It repeatedly tries to improve the shortest path between every `(i, j)` by allowing an intermediate node `mid`
+- After processing all intermediates, `dist[i][j]` stores the shortest time from `i` to `j`
+
+Once all shortest paths are known:
+
+- Look at the `row` corresponding to the starting node `k`.
+- The maximum value in that row is the time when the last node receives the signal.
+- If any node is unreachable (distance = `INF`), return `-1`
+
+Complexity:
+
+- Time complexity: `O(V^3)`
+- Space complexity: `O(V^2)`
+
+Where V is the number of vertices.
+
+[Resource - cp-algorithms](https://cp-algorithms.com/graph/all-pair-shortest-path-floyd-warshall.html)
 
 ```cpp
 class Solution {
@@ -2660,6 +3377,49 @@ See: 3544.subtree-inversion-sum.java
 
 See: 3098.find-the-sum-of-subsequence-powers
 
+## `char`
+
+Use `int[] count = new int[128]`
+
+Can use `currChar - 'a'` to get index into array of size `int[] arr = new int[27]` where
+
+- Start at character AFTER `'z'` which is `'{'` by using `int idx = 'a' + 26;` and afterwards using `currChar - 'a'`
+
+| Dec | Char | Dec | Char    |
+| --- | ---- | --- | ------- |
+| 64  | `@`  | 96  | `` ` `` |
+| 65  | `A`  | 97  | `a`     |
+| 66  | `B`  | 98  | `b`     |
+| 67  | `C`  | 99  | `c`     |
+| 68  | `D`  | 100 | `d`     |
+| 69  | `E`  | 101 | `e`     |
+| 70  | `F`  | 102 | `f`     |
+| 71  | `G`  | 103 | `g`     |
+| 72  | `H`  | 104 | `h`     |
+| 73  | `I`  | 105 | `i`     |
+| 74  | `J`  | 106 | `j`     |
+| 75  | `K`  | 107 | `k`     |
+| 76  | `L`  | 108 | `l`     |
+| 77  | `M`  | 109 | `m`     |
+| 78  | `N`  | 110 | `n`     |
+| 79  | `O`  | 111 | `o`     |
+| 80  | `P`  | 112 | `p`     |
+| 81  | `Q`  | 113 | `q`     |
+| 82  | `R`  | 114 | `r`     |
+| 83  | `S`  | 115 | `s`     |
+| 84  | `T`  | 116 | `t`     |
+| 85  | `U`  | 117 | `u`     |
+| 86  | `V`  | 118 | `v`     |
+| 87  | `W`  | 119 | `w`     |
+| 88  | `X`  | 120 | `x`     |
+| 89  | `Y`  | 121 | `y`     |
+| 90  | `Z`  | 122 | `z`     |
+| 91  | `[`  | 123 | `{ `    |
+| 92  | `\`  | 124 | `\|`    |
+| 93  | `]`  | 125 | `}`     |
+| 94  | `^`  | 126 | `~`     |
+| 95  | `_`  | 127 | `DEL`   |
+
 ## Constants
 
 Random constants
@@ -2675,6 +3435,16 @@ this.memo = std::vector<std::vector<std::vector<long long>>>(nums.size(), std::v
 long long result = -1e15;
 ```
 
+## Convert String to Int (for time purposes)
+
+See 2933.high-access-employees/2933.high-access-employees
+
+Use `Integer.valueOf()`
+
+```java
+int time = Integer.valueOf(timeStr.substring(0, 2)) * 60 + Integer.valueOf(timeStr.substring(2));
+```
+
 ## Division
 
 ### Ceil Division
@@ -2683,6 +3453,54 @@ long long result = -1e15;
 > `(a + (b-1)) / b`
 > a == Dividend
 > b == Divisor
+
+### Ceil Division for Median
+
+See `MetroLandFestival.java`
+
+Why (totalPeople + 1) / 2?
+
+Because integer division truncates, this expression behaves differently for odd and even totals.
+
+If `totalPeople` is **odd**
+
+```
+totalPeople = 5
+target = (5 + 1) / 2 = 3
+```
+
+So we need cumulative population to reach at least 3.
+
+That means we go past the exact half, 2.5, and land on the middle person.
+
+```
+coord:      1  2  3  4  5
+population: 1  1  1  1  1
+prefix:     1  2  3  4  5
+```
+
+We stop at coordinate 3, which is the true median.
+
+If we had used `totalPeople / 2`, we would get 2, and stop at coordinate 2, which is NOT the best location.
+
+If `totalPeople` is **even**
+
+```
+totalPeople = 4
+target = (4 + 1) / 2 = 2 // because 5 / 2 = 2 in integer division
+```
+
+So we need cumulative population to reach at least 2.
+
+```
+coord:      1   2   3   4
+population: 1   1   1   1
+prefix:     1   2   3   4
+```
+
+We stop at coordinate 2.
+
+For an even number of weighted points, any coordinate between the two middle values is optimal. Returning the lower middle one is perfectly fine.
 
 ## Flatten 2D Matrix into Stateful String and Check Neighbours of currCell
 
@@ -2823,6 +3641,15 @@ If you want to have a `std::vector<std::vector<std::pair<int, int>>>` in Java, i
 - `dp[i][j] = new int{ minNum, maxNum };`
 
 # Heap Priority Queue
+
+## Complexity Analysis
+
+Time Complexity: `O(N * log(N))`
+
+- Each operation offer()/poll() costs O(log(N)) where N is size of heap
+- We offer/poll N elements to heap
+
+Space Complexity: `O(N)`
 
 `k'th` largest = `(n - k)'th` smallest
 
@@ -3180,8 +4007,7 @@ Properties:
 
 Example:
 
-- Choose 2 pairs from n objects
-  - `nC2 == n!/(2! * (n-2)!) == (n * (n-1))/2 == n*(n-1)/2`
+Choose 2 pairs from n objects: `nC2 == n! / (2! * (n - 2)!) == (n * (n - 1)) / 2 == n * (n - 1) / 2`
 
 #### Combination WITHOUT Repetition
 
@@ -3989,6 +4815,31 @@ while (j < n && arr[i] >= mid * arr[j]) {
 }
 ```
 
+Use Object Wrapper classes instead of Primitive classes to utilise `CustomComparator` in `Arrays.sort()`
+
+E.g. `Character > char` and `Integer > int`
+
+Example:
+
+The reason the code uses Character[] instead of char[] is subtle:
+
+```java
+Character[] s = new Character[m];
+//...
+Arrays.sort(s, (a, b) -> { ... });
+```
+
+`Arrays.sort` has two flavors:
+
+```java
+static void sort(char[] a)                            // natural order only
+static <T> void sort(T[] a, Comparator<? super T> c)  // custom comparator
+```
+
+There is no overload `Arrays.sort(char[], Comparator)`.
+
+Custom comparators only work with object arrays, so you must use `Character[]` (a reference array) to pass a lambda.
+
 ## Cache Locality for Dynamic Programming Memoisation
 
 > Place frequently changing variables with a LARGER RANGE as the LAST DIMENSION in `memo[][]` (i.e. use `memo[2][m][n]` instead of `memo[m][n][2]`)
@@ -4095,9 +4946,19 @@ Note: `prefixSum[i]` == sum of indices BEFORE index i
 
 ```java
 int n = nums.length;
+// prefixSum[i] = sum[0..i-1]
 int[] prefixSum = new int[n + 1];
 for (int i = 0; i < n; i++) {
   prefixSum[i + 1] = prefixSum[i] + nums[i];
+}
+```
+
+```java
+int n = nums.length;
+ // suffixSum[i] = sum[i..n-1]
+int[] suffixSum = new int[n + 1];
+for (int i = n - 1; i >= 0; i--) {
+  suffixSum[i] = suffixSum[i + 1] + nums[i];
 }
 ```
 
@@ -4108,6 +4969,14 @@ int n = nums.length;
 int[] prefixSum = new int[n + 1];
 for (int i = 1; i <= n; i++) {
   prefixSum[i] = prefixSum[i - 1] + nums[i - 1];
+}
+```
+
+```java
+int n = nums.length;
+int[] suffixSum = new int[n + 1];
+for (int i = n; i >= 1; i--) {
+  suffixSum[i - 1] = suffixSum[i] + nums[i - 1];
 }
 ```
 
@@ -4208,7 +5077,10 @@ See 2439.minimize-maximum-of-array.java
 
 ## Suffix Sum
 
-See 2209.minimum-white-tiles-after-covering-with-carpets.java
+See
+
+- 2209.minimum-white-tiles-after-covering-with-carpets.java
+- 2483.minimum-penalty-for-a-shop/2483.minimum-penalty-for-a-shop.java
 
 # Random Trivial Knowledge
 
@@ -6067,6 +6939,121 @@ for (int i = 1; i < n; i++) {
 }
 ```
 
+## Build Longest Common Subsequence (LCS) from Memo
+
+```java
+class Solution {
+  int[][] memo; // stores LCS length for (i, j)
+  String s1;
+  String s2;
+
+  public String shortestCommonSupersequence(String s1, String s2) {
+    this.s1 = s1;
+    this.s2 = s2;
+    this.memo = new int[s1.length() + 1][s2.length() + 1];
+    // Initialize memo with -1 (uncomputed)
+    for (int[] row : memo) {
+      Arrays.fill(row, -1);
+    }
+    // Compute LCS length using top-down DP
+    int lcsLength = longestCommonSubSequence(0, 0);
+    // Reconstruct the LCS string from the memo table
+    String lcs = buildLCS(0, 0, lcsLength);
+    // Build the shortest common supersequence using the LCS
+    int i = 0, j = 0;
+    StringBuilder sb = new StringBuilder();
+    for (char c : lcs.toCharArray()) {
+      while (i < s1.length() && s1.charAt(i) != c) {
+        sb.append(s1.charAt(i++));
+      }
+      while (j < s2.length() && s2.charAt(j) != c) {
+        sb.append(s2.charAt(j++));
+      }
+      sb.append(c);
+      i++;
+      j++;
+    }
+    sb.append(s1.substring(i)).append(s2.substring(j));
+    return sb.toString();
+  }
+
+  // Top-down recursive LCS length with memoization (returns int)
+  private int longestCommonSubSequence(int i, int j) {
+    if (i >= s1.length() || j >= s2.length()) {
+      return 0;
+    }
+    if (memo[i][j] != -1) {
+      return memo[i][j];
+    }
+    if (s1.charAt(i) == s2.charAt(j)) {
+      memo[i][j] = 1 + longestCommonSubSequence(i + 1, j + 1);
+    } else {
+      memo[i][j] = Math.max(
+        longestCommonSubSequence(i + 1, j),
+        longestCommonSubSequence(i, j + 1));
+    }
+    return memo[i][j];
+  }
+
+  /*
+  1. Start at the beginning – We begin at the full problem, indices i = 0 (start of s1) and j = 0 (start of s2).
+  2. While both strings have remaining characters (i < n && j < m):
+    If s1[i] == s2[j]:
+      This character is definitely part of the LCS because it matches in both strings.
+      So we append it to the result and move diagonally: increment both i and j (move to i+1, j+1).
+      This corresponds to the recursive case where memo[i][j] = 1 + memo[i+1][j+1].
+
+    If s1[i] != s2[j]:
+      The characters do not match, so we must skip one of them.
+      The LCS length at (i, j) was computed as the maximum of:
+        - memo[i+1][j] (skip s1[i], move down in s1)
+        - memo[i][j+1] (skip s2[j], move right in s2)
+
+    To reconstruct the optimal path, we compare these two stored lengths:
+      - If memo[i+1][j] >= memo[i][j+1], the longer LCS came from skipping s1[i], so we increment i only (move down).
+      - Otherwise, the longer LCS came from skipping s2[j], so we increment j only (move right).
+
+  3. End when one index reaches the end of its string.
+     At that point, the remaining characters in the other string cannot be part of the LCS (since one string is exhausted), so we stop
+  */
+
+  // Reconstruct LCS string using the computed memo table (iterative, O(n+m))
+  private String buildLCS(int i, int j, int lcsLength) {
+    StringBuilder lcs = new StringBuilder(lcsLength);
+    while (i < s1.length() && j < s2.length()) {
+      if (s1.charAt(i) == s2.charAt(j)) {
+        lcs.append(s1.charAt(i));
+        i++;
+        j++;
+      } else {
+        if (memo[i + 1][j] >= memo[i][j + 1]) {
+          i++;
+        } else {
+          j++;
+        }
+      }
+    }
+    return lcs.toString();
+  }
+
+  private String buildLCS2(int i, int j, int lcsLength) {
+    StringBuilder lcs = new StringBuilder(lcsLength);
+    while (i < s1.length() && j < s2.length()) {
+      if (s1.charAt(i) == s2.charAt(j)) {
+        lcs.append(s1.charAt(i));
+        i++;
+        j++;
+      } else if (memo[i + 1][j] >= memo[i][j + 1]) {
+        i++;
+      } else {
+        j++;
+      }
+    }
+    return lcs.toString();
+  }
+}
+```
+
 ## Longest Palindromic Substring / Longest Common Subsequence
 
 ### Bottom Up DP
@@ -6104,8 +7091,10 @@ Reverse string `s` and compare `s` with reversed string
 
 See
 
-- 5.longest-palindromic-substring.java
-- 516.longest-palindromic-subsequence.java
+- 5.longest-palindromic-substring
+- 516.longest-palindromic-subsequence
+- 1143.longest-common-subsequence
+- 1092.shortest-common-supersequence
 
 ```java
 // Top Down
@@ -6297,7 +7286,23 @@ for (int num : treeSet) {
 }
 ```
 
+# Trie
+
+See 212.word-search-ii.java
+
 # Union Find
+
+You either declare `class UnionFind` OUTSIDE of `class Solution`
+
+Or inside `class Solution` as `private static class UnionFind`
+
+```java
+class Solution {
+  private static class UnionFind {
+  //...
+  }
+}
+```
 
 ## Path Compression
 
@@ -6338,6 +7343,8 @@ int cellToIndex(int x, int y) {
   return x * n + y;
 }
 ```
+
+See 1138.alphabet-board-path/1138.alphabet-board-path
 
 ## Handling Strings
 

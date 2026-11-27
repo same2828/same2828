@@ -381,21 +381,21 @@ class UnionFind {
     return root[x] = find(root[x]);
   }
 
-  public void union(int x, int y) {
+  public boolean union(int x, int y) {
     int rootX = find(x);
     int rootY = find(y);
     if (rootX == rootY) {
-      return;
+      return false;
     }
-    if (rank[rootX] >= rank[rootY]) {
+    if (rank[rootX] > rank[rootY]) {
       root[rootY] = rootX;
-      rank[rootX] += rank[rootY];
-      rank[rootY] = 0; // Needed if we do NOT sort array to be unionised
     } else if (rank[rootX] < rank[rootY]) {
       root[rootX] = rootY;
-      rank[rootY] += rank[rootX];
-      rank[rootX] = 0; // Needed if we do NOT sort array to be unionised
+    } else {
+      root[rootY] = rootX;
+      rank[rootX] += 1;
     }
+    return true;
   }
 
   public boolean isConnected(int x, int y) {
@@ -446,11 +446,11 @@ class UnionFind {
     return root[x] = find(root[x]);
   }
 
-  public void union(int x, int y) {
+  public boolean union(int x, int y) {
     int rootX = find(x);
     int rootY = find(y);
     if (rootX == rootY) {
-      return;
+      return false;
     }
     if (rank[rootX] > rank[rootY]) {
       root[rootY] = rootX;
@@ -461,6 +461,7 @@ class UnionFind {
       rank[rootX] += 1;
     }
     numConnectedComponents--;
+    return true;
   }
 
   public boolean isConnected(int x, int y) {
@@ -469,5 +470,19 @@ class UnionFind {
 
   public int getNumConnectedComponents() {
     return this.numConnectedComponents;
+  }
+
+  public int getSize(int x) {
+    return rank[find(x)];
+  }
+
+  public int getLargestComponentSize() {
+    int maxSize = 0;
+    for (int i = 0; i < root.length; i++) {
+      if (root[i] == i && rank[i] > maxSize) {
+        maxSize = rank[i];
+      }
+    }
+    return maxSize;
   }
 }

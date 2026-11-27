@@ -44,7 +44,7 @@ palette = 4=#8BE9FD
 palette = 5=#FF40FF
 palette = 6=#00FFFF
 palette = 7=#FFFFFF
-palette = 8=#000000
+palette = 8=#7f7f7f
 palette = 9=#FF0000
 selection-background = #B3D7FF
 split-inherit-working-directory = false

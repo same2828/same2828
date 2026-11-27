@@ -145,7 +145,12 @@
   "accessibility.verbosity.notification": false,
   "accessibility.verbosity.panelChat": false,
   "accessibility.verbosity.terminal": false,
-  "autopep8.args": ["--indent-size=2", "--ignore=E302,E305,E402,E121", "--max-line-length", "120"],
+  "autopep8.args": [
+    "--indent-size=2",
+    "--ignore=E302,E305,E402,E121",
+    "--max-line-length",
+    "120"
+  ],
   "better-comments.tags": [
     {
       "backgroundColor": "transparent",
@@ -175,14 +180,22 @@
       "underline": false
     }
   ],
-  "black-formatter.args": ["--line-length", "120"],
+  "black-formatter.args": [
+    "--line-length",
+    "120"
+  ],
   "bookmarks.saveBookmarksInProject": true,
+  "boot-java.ai.mcp-server-enabled": false,
+  "boot-java.support-spring-xml-config.on": true,
   "C_Cpp.clang_format_fallbackStyle": "{\"Language\":\"Cpp\",\"BasedOnStyle\":\"LLVM\",\"AccessModifierOffset\":-2,\"AlignAfterOpenBracket\":\"Align\",\"AlignArrayOfStructures\":\"None\",\"AlignConsecutiveAssignments\":{\"Enabled\":false,\"AcrossEmptyLines\":false,\"AcrossComments\":false,\"AlignCompound\":false,\"PadOperators\":true},\"AlignConsecutiveBitFields\":{\"Enabled\":false,\"AcrossEmptyLines\":false,\"AcrossComments\":false,\"AlignCompound\":false,\"PadOperators\":false},\"AlignConsecutiveDeclarations\":{\"Enabled\":false,\"AcrossEmptyLines\":false,\"AcrossComments\":false,\"AlignCompound\":false,\"PadOperators\":false},\"AlignConsecutiveMacros\":{\"Enabled\":false,\"AcrossEmptyLines\":false,\"AcrossComments\":false,\"AlignCompound\":false,\"PadOperators\":false},\"AlignEscapedNewlines\":\"Left\",\"AlignOperands\":\"Align\",\"AlignTrailingComments\":{\"Kind\":\"Always\",\"OverEmptyLines\":0},\"AllowAllArgumentsOnNextLine\":true,\"AllowAllParametersOfDeclarationOnNextLine\":true,\"AllowShortBlocksOnASingleLine\":\"Empty\",\"AllowShortCaseLabelsOnASingleLine\":false,\"AllowShortEnumsOnASingleLine\":false,\"AllowShortFunctionsOnASingleLine\":\"Empty\",\"AllowShortIfStatementsOnASingleLine\":\"Never\",\"AllowShortLambdasOnASingleLine\":\"Inline\",\"AllowShortLoopsOnASingleLine\":false,\"AlwaysBreakAfterDefinitionReturnType\":\"None\",\"AlwaysBreakAfterReturnType\":\"None\",\"AlwaysBreakBeforeMultilineStrings\":false,\"AlwaysBreakTemplateDeclarations\":true,\"AttributeMacros\":[\"__capability\"],\"BinPackArguments\":true,\"BinPackParameters\":true,\"BitFieldColonSpacing\":\"Both\",\"BraceWrapping\":{\"AfterCaseLabel\":false,\"AfterClass\":false,\"AfterControlStatement\":\"Never\",\"AfterEnum\":false,\"AfterExternBlock\":false,\"AfterFunction\":false,\"AfterNamespace\":false,\"AfterObjCDeclaration\":false,\"AfterStruct\":false,\"AfterUnion\":false,\"BeforeCatch\":false,\"BeforeElse\":false,\"BeforeLambdaBody\":false,\"BeforeWhile\":false,\"IndentBraces\":false,\"SplitEmptyFunction\":true,\"SplitEmptyRecord\":true,\"SplitEmptyNamespace\":true},\"BreakAfterAttributes\":\"Never\",\"BreakAfterJavaFieldAnnotations\":true,\"BreakArrays\":true,\"BreakBeforeBinaryOperators\":\"NonAssignment\",\"BreakBeforeBraces\":\"Attach\",\"BreakBeforeConceptDeclarations\":\"Always\",\"BreakBeforeInlineASMColon\":\"OnlyMultiline\",\"BreakBeforeTernaryOperators\":true,\"BreakConstructorInitializers\":\"BeforeComma\",\"BreakInheritanceList\":\"BeforeComma\",\"BreakStringLiterals\":true,\"ColumnLimit\":130,\"CommentPragmas\":\"^ IWYU pragma:\",\"CompactNamespaces\":false,\"ConstructorInitializerIndentWidth\":0,\"ContinuationIndentWidth\":2,\"Cpp11BracedListStyle\":true,\"DerivePointerAlignment\":false,\"DisableFormat\":false,\"EmptyLineAfterAccessModifier\":\"Never\",\"EmptyLineBeforeAccessModifier\":\"Always\",\"ExperimentalAutoDetectBinPacking\":false,\"FixNamespaceComments\":true,\"ForEachMacros\":[\"foreach\",\"Q_FOREACH\",\"BOOST_FOREACH\"],\"IfMacros\":[\"KJ_IF_MAYBE\"],\"IncludeBlocks\":\"Preserve\",\"IncludeCategories\":[{\"Regex\":\"^\\\"(llvm|llvm-c|clang|clang-c)/\",\"Priority\":2,\"SortPriority\":0,\"CaseSensitive\":false},{\"Regex\":\"^(<|\\\"(gtest|gmock|isl|json)/)\",\"Priority\":3,\"SortPriority\":0,\"CaseSensitive\":false},{\"Regex\":\".*\",\"Priority\":1,\"SortPriority\":0,\"CaseSensitive\":false}],\"IncludeIsMainRegex\":\"(Test)?$\",\"IncludeIsMainSourceRegex\":\"\",\"IndentAccessModifiers\":false,\"IndentCaseBlocks\":false,\"IndentCaseLabels\":true,\"IndentExternBlock\":\"Indent\",\"IndentGotoLabels\":true,\"IndentPPDirectives\":\"AfterHash\",\"IndentRequiresClause\":false,\"IndentWidth\":2,\"IndentWrappedFunctionNames\":false,\"InsertBraces\":true,\"InsertNewlineAtEOF\":true,\"InsertTrailingCommas\":\"None\",\"IntegerLiteralSeparator\":{\"Binary\":4,\"BinaryMinDigits\":5,\"Decimal\":3,\"DecimalMinDigits\":5,\"Hex\":4,\"HexMinDigits\":5},\"JavaScriptQuotes\":\"Double\",\"JavaScriptWrapImports\":true,\"KeepEmptyLinesAtTheStartOfBlocks\":false,\"LambdaBodyIndentation\":\"Signature\",\"LineEnding\":\"LF\",\"MacroBlockBegin\":\"\",\"MacroBlockEnd\":\"\",\"MaxEmptyLinesToKeep\":1,\"NamespaceIndentation\":\"All\",\"ObjCBinPackProtocolList\":\"Auto\",\"ObjCBlockIndentWidth\":2,\"ObjCBreakBeforeNestedBlockParam\":true,\"ObjCSpaceAfterProperty\":false,\"ObjCSpaceBeforeProtocolList\":true,\"PackConstructorInitializers\":\"Never\",\"PenaltyBreakAssignment\":2,\"PenaltyBreakBeforeFirstCallParameter\":19,\"PenaltyBreakComment\":300,\"PenaltyBreakFirstLessLess\":120,\"PenaltyBreakOpenParenthesis\":0,\"PenaltyBreakString\":1000,\"PenaltyBreakTemplateDeclaration\":10,\"PenaltyExcessCharacter\":1000000,\"PenaltyIndentedWhitespace\":0,\"PenaltyReturnTypeOnItsOwnLine\":60,\"PointerAlignment\":\"Right\",\"PPIndentWidth\":-1,\"QualifierAlignment\":\"Right\",\"ReferenceAlignment\":\"Right\",\"ReflowComments\":false,\"RemoveBracesLLVM\":false,\"RemoveSemicolon\":false,\"RequiresClausePosition\":\"OwnLine\",\"RequiresExpressionIndentation\":\"OuterScope\",\"SeparateDefinitionBlocks\":\"Always\",\"ShortNamespaceLines\":1,\"SortIncludes\":\"CaseInsensitive\",\"SortJavaStaticImport\":\"Before\",\"SortUsingDeclarations\":\"Lexicographic\",\"SpaceAfterCStyleCast\":true,\"SpaceAfterLogicalNot\":false,\"SpaceAfterTemplateKeyword\":false,\"SpaceAroundPointerQualifiers\":\"Default\",\"SpaceBeforeAssignmentOperators\":true,\"SpaceBeforeCaseColon\":false,\"SpaceBeforeCpp11BracedList\":false,\"SpaceBeforeCtorInitializerColon\":true,\"SpaceBeforeInheritanceColon\":true,\"SpaceBeforeParens\":\"ControlStatements\",\"SpaceBeforeParensOptions\":{\"AfterControlStatements\":true,\"AfterForeachMacros\":true,\"AfterFunctionDefinitionName\":false,\"AfterFunctionDeclarationName\":false,\"AfterIfMacros\":true,\"AfterOverloadedOperator\":false,\"AfterRequiresInClause\":false,\"AfterRequiresInExpression\":false,\"BeforeNonEmptyParentheses\":false},\"SpaceBeforeRangeBasedForLoopColon\":true,\"SpaceBeforeSquareBrackets\":false,\"SpaceInEmptyBlock\":false,\"SpaceInEmptyParentheses\":false,\"SpacesBeforeTrailingComments\":1,\"SpacesInAngles\":\"Never\",\"SpacesInConditionalStatement\":false,\"SpacesInContainerLiterals\":true,\"SpacesInCStyleCastParentheses\":false,\"SpacesInLineCommentPrefix\":{\"Minimum\":1,\"Maximum\":-1},\"SpacesInParentheses\":false,\"SpacesInSquareBrackets\":false,\"Standard\":\"Latest\",\"StatementAttributeLikeMacros\":[\"Q_EMIT\"],\"StatementMacros\":[\"Q_UNUSED\",\"QT_REQUIRE_VERSION\"],\"TabWidth\":2,\"UseTab\":\"Never\",\"WhitespaceSensitiveMacros\":[\"BOOST_PP_STRINGIZE\",\"CF_SWIFT_NAME\",\"NS_SWIFT_NAME\",\"PP_STRINGIZE\",\"STRINGIZE\"]}",
   "C_Cpp.clang_format_style": "{\"Language\":\"Cpp\",\"BasedOnStyle\":\"LLVM\",\"AccessModifierOffset\":-2,\"AlignAfterOpenBracket\":\"Align\",\"AlignArrayOfStructures\":\"None\",\"AlignConsecutiveAssignments\":{\"Enabled\":false,\"AcrossEmptyLines\":false,\"AcrossComments\":false,\"AlignCompound\":false,\"PadOperators\":true},\"AlignConsecutiveBitFields\":{\"Enabled\":false,\"AcrossEmptyLines\":false,\"AcrossComments\":false,\"AlignCompound\":false,\"PadOperators\":false},\"AlignConsecutiveDeclarations\":{\"Enabled\":false,\"AcrossEmptyLines\":false,\"AcrossComments\":false,\"AlignCompound\":false,\"PadOperators\":false},\"AlignConsecutiveMacros\":{\"Enabled\":false,\"AcrossEmptyLines\":false,\"AcrossComments\":false,\"AlignCompound\":false,\"PadOperators\":false},\"AlignEscapedNewlines\":\"Left\",\"AlignOperands\":\"Align\",\"AlignTrailingComments\":{\"Kind\":\"Always\",\"OverEmptyLines\":0},\"AllowAllArgumentsOnNextLine\":true,\"AllowAllParametersOfDeclarationOnNextLine\":true,\"AllowShortBlocksOnASingleLine\":\"Empty\",\"AllowShortCaseLabelsOnASingleLine\":false,\"AllowShortEnumsOnASingleLine\":false,\"AllowShortFunctionsOnASingleLine\":\"Empty\",\"AllowShortIfStatementsOnASingleLine\":\"Never\",\"AllowShortLambdasOnASingleLine\":\"Inline\",\"AllowShortLoopsOnASingleLine\":false,\"AlwaysBreakAfterDefinitionReturnType\":\"None\",\"AlwaysBreakAfterReturnType\":\"None\",\"AlwaysBreakBeforeMultilineStrings\":false,\"AlwaysBreakTemplateDeclarations\":true,\"AttributeMacros\":[\"__capability\"],\"BinPackArguments\":true,\"BinPackParameters\":true,\"BitFieldColonSpacing\":\"Both\",\"BraceWrapping\":{\"AfterCaseLabel\":false,\"AfterClass\":false,\"AfterControlStatement\":\"Never\",\"AfterEnum\":false,\"AfterExternBlock\":false,\"AfterFunction\":false,\"AfterNamespace\":false,\"AfterObjCDeclaration\":false,\"AfterStruct\":false,\"AfterUnion\":false,\"BeforeCatch\":false,\"BeforeElse\":false,\"BeforeLambdaBody\":false,\"BeforeWhile\":false,\"IndentBraces\":false,\"SplitEmptyFunction\":true,\"SplitEmptyRecord\":true,\"SplitEmptyNamespace\":true},\"BreakAfterAttributes\":\"Never\",\"BreakAfterJavaFieldAnnotations\":true,\"BreakArrays\":true,\"BreakBeforeBinaryOperators\":\"NonAssignment\",\"BreakBeforeBraces\":\"Attach\",\"BreakBeforeConceptDeclarations\":\"Always\",\"BreakBeforeInlineASMColon\":\"OnlyMultiline\",\"BreakBeforeTernaryOperators\":true,\"BreakConstructorInitializers\":\"BeforeComma\",\"BreakInheritanceList\":\"BeforeComma\",\"BreakStringLiterals\":true,\"ColumnLimit\":130,\"CommentPragmas\":\"^ IWYU pragma:\",\"CompactNamespaces\":false,\"ConstructorInitializerIndentWidth\":0,\"ContinuationIndentWidth\":2,\"Cpp11BracedListStyle\":true,\"DerivePointerAlignment\":false,\"DisableFormat\":false,\"EmptyLineAfterAccessModifier\":\"Never\",\"EmptyLineBeforeAccessModifier\":\"Always\",\"ExperimentalAutoDetectBinPacking\":false,\"FixNamespaceComments\":true,\"ForEachMacros\":[\"foreach\",\"Q_FOREACH\",\"BOOST_FOREACH\"],\"IfMacros\":[\"KJ_IF_MAYBE\"],\"IncludeBlocks\":\"Preserve\",\"IncludeCategories\":[{\"Regex\":\"^\\\"(llvm|llvm-c|clang|clang-c)/\",\"Priority\":2,\"SortPriority\":0,\"CaseSensitive\":false},{\"Regex\":\"^(<|\\\"(gtest|gmock|isl|json)/)\",\"Priority\":3,\"SortPriority\":0,\"CaseSensitive\":false},{\"Regex\":\".*\",\"Priority\":1,\"SortPriority\":0,\"CaseSensitive\":false}],\"IncludeIsMainRegex\":\"(Test)?$\",\"IncludeIsMainSourceRegex\":\"\",\"IndentAccessModifiers\":false,\"IndentCaseBlocks\":false,\"IndentCaseLabels\":true,\"IndentExternBlock\":\"Indent\",\"IndentGotoLabels\":true,\"IndentPPDirectives\":\"AfterHash\",\"IndentRequiresClause\":false,\"IndentWidth\":2,\"IndentWrappedFunctionNames\":false,\"InsertBraces\":true,\"InsertNewlineAtEOF\":true,\"InsertTrailingCommas\":\"None\",\"IntegerLiteralSeparator\":{\"Binary\":4,\"BinaryMinDigits\":5,\"Decimal\":3,\"DecimalMinDigits\":5,\"Hex\":4,\"HexMinDigits\":5},\"JavaScriptQuotes\":\"Double\",\"JavaScriptWrapImports\":true,\"KeepEmptyLinesAtTheStartOfBlocks\":false,\"LambdaBodyIndentation\":\"Signature\",\"LineEnding\":\"LF\",\"MacroBlockBegin\":\"\",\"MacroBlockEnd\":\"\",\"MaxEmptyLinesToKeep\":1,\"NamespaceIndentation\":\"All\",\"ObjCBinPackProtocolList\":\"Auto\",\"ObjCBlockIndentWidth\":2,\"ObjCBreakBeforeNestedBlockParam\":true,\"ObjCSpaceAfterProperty\":false,\"ObjCSpaceBeforeProtocolList\":true,\"PackConstructorInitializers\":\"Never\",\"PenaltyBreakAssignment\":2,\"PenaltyBreakBeforeFirstCallParameter\":19,\"PenaltyBreakComment\":300,\"PenaltyBreakFirstLessLess\":120,\"PenaltyBreakOpenParenthesis\":0,\"PenaltyBreakString\":1000,\"PenaltyBreakTemplateDeclaration\":10,\"PenaltyExcessCharacter\":1000000,\"PenaltyIndentedWhitespace\":0,\"PenaltyReturnTypeOnItsOwnLine\":60,\"PointerAlignment\":\"Right\",\"PPIndentWidth\":-1,\"QualifierAlignment\":\"Right\",\"ReferenceAlignment\":\"Right\",\"ReflowComments\":false,\"RemoveBracesLLVM\":false,\"RemoveSemicolon\":false,\"RequiresClausePosition\":\"OwnLine\",\"RequiresExpressionIndentation\":\"OuterScope\",\"SeparateDefinitionBlocks\":\"Always\",\"ShortNamespaceLines\":1,\"SortIncludes\":\"CaseInsensitive\",\"SortJavaStaticImport\":\"Before\",\"SortUsingDeclarations\":\"Lexicographic\",\"SpaceAfterCStyleCast\":true,\"SpaceAfterLogicalNot\":false,\"SpaceAfterTemplateKeyword\":false,\"SpaceAroundPointerQualifiers\":\"Default\",\"SpaceBeforeAssignmentOperators\":true,\"SpaceBeforeCaseColon\":false,\"SpaceBeforeCpp11BracedList\":false,\"SpaceBeforeCtorInitializerColon\":true,\"SpaceBeforeInheritanceColon\":true,\"SpaceBeforeParens\":\"ControlStatements\",\"SpaceBeforeParensOptions\":{\"AfterControlStatements\":true,\"AfterForeachMacros\":true,\"AfterFunctionDefinitionName\":false,\"AfterFunctionDeclarationName\":false,\"AfterIfMacros\":true,\"AfterOverloadedOperator\":false,\"AfterRequiresInClause\":false,\"AfterRequiresInExpression\":false,\"BeforeNonEmptyParentheses\":false},\"SpaceBeforeRangeBasedForLoopColon\":true,\"SpaceBeforeSquareBrackets\":false,\"SpaceInEmptyBlock\":false,\"SpaceInEmptyParentheses\":false,\"SpacesBeforeTrailingComments\":1,\"SpacesInAngles\":\"Never\",\"SpacesInConditionalStatement\":false,\"SpacesInContainerLiterals\":true,\"SpacesInCStyleCastParentheses\":false,\"SpacesInLineCommentPrefix\":{\"Minimum\":1,\"Maximum\":-1},\"SpacesInParentheses\":false,\"SpacesInSquareBrackets\":false,\"Standard\":\"Latest\",\"StatementAttributeLikeMacros\":[\"Q_EMIT\"],\"StatementMacros\":[\"Q_UNUSED\",\"QT_REQUIRE_VERSION\"],\"TabWidth\":2,\"UseTab\":\"Never\",\"WhitespaceSensitiveMacros\":[\"BOOST_PP_STRINGIZE\",\"CF_SWIFT_NAME\",\"NS_SWIFT_NAME\",\"PP_STRINGIZE\",\"STRINGIZE\"]}",
-  "C_Cpp.codeAnalysis.clangTidy.checks.enabled": ["readability-braces-around-statements"],
+  "C_Cpp.codeAnalysis.clangTidy.checks.enabled": [
+    "readability-braces-around-statements"
+  ],
   "C_Cpp.copilotHover": "disabled",
   "C_Cpp.default.compilerPath": "/home/linuxbrew/.linuxbrew/bin/gcc-14",
   "C_Cpp.default.cppStandard": "c++20",
+  // "C_Cpp.default.intelliSenseMode": "macos-gcc-arm64",
   "C_Cpp.dimInactiveRegions": false,
   "C_Cpp.files.exclude": {
     "!((~/Users)|(/home))/(same|s3same*)/!(dev|github*|gitlab*|gh|gl|downloads|Downloads)/**/!(*.cpp)": true,
@@ -283,7 +296,9 @@
   "chat.titleBar.openInAgentsWindow.enabled": false,
   "chat.viewSessions.enabled": false,
   "chat.viewSessions.orientation": "stacked",
-  "clangd.arguments": ["ColumnLimit: 120"],
+  "clangd.arguments": [
+    "ColumnLimit: 120"
+  ],
   "clangd.onConfigChanged": "restart",
   "cmake.buildBeforeRun": true,
   "cmake.configureOnOpen": true,
@@ -716,12 +731,16 @@
   "editor.guides.bracketPairs": "active",
   "editor.inlayHints.enabled": "offUnlessPressed",
   "editor.inlineSuggest.enabled": true,
+  // "editor.inlineSuggest.edits.showLongDistanceHint": false,
   "editor.linkedEditing": true,
   "editor.minimap.maxColumn": 60,
   "editor.pasteAs.enabled": false,
   "editor.renderFinalNewline": "on",
   "editor.renderWhitespace": "selection",
-  "editor.rulers": [80, 120],
+  "editor.rulers": [
+    80,
+    120
+  ],
   "editor.screenReaderAnnounceInlineSuggestion": false,
   "editor.semanticHighlighting.enabled": true,
   "editor.stickyScroll.enabled": false,
@@ -802,7 +821,10 @@
           }
         },
         {
-          "scope": ["entity.name.function.operator.member.cpp", "entity.name.function.operator.cpp"],
+          "scope": [
+            "entity.name.function.operator.member.cpp",
+            "entity.name.function.operator.cpp"
+          ],
           "settings": {
             "fontStyle": "",
             "foreground": "#FF79C6"
@@ -818,7 +840,9 @@
       ]
     }
   },
-  "errorLens.enabledDiagnosticLevels": ["error"],
+  "errorLens.enabledDiagnosticLevels": [
+    "error"
+  ],
   "explorer.compactFolders": false,
   "explorer.confirmDragAndDrop": false,
   "explorer.confirmPasteNative": false,
@@ -916,7 +940,10 @@
     ".yaml",
     ".yml"
   ],
-  "formattingToggle.affects": ["editor.formatOnSave"],
+  "formattingToggle.affects": [
+    "editor.formatOnSave"
+  ],
+  "git.blame.editorDecoration.enabled": true,
   "git.openRepositoryInParentFolders": "always",
   "github.copilot.chat.codeGeneration.useInstructionFiles": false,
   "github.copilot.chat.edits.newNotebook.enabled": false,
@@ -977,7 +1004,11 @@
   "html.format.indentInnerHtml": false,
   "hungryDelete.enableSmartBackspace": false,
   "indentRainbow.errorColor": "rgba(128,32,32,0)",
-  "indentRainbow.includedLanguages": ["python", "shellscript", "plaintext"],
+  "indentRainbow.includedLanguages": [
+    "python",
+    "shellscript",
+    "plaintext"
+  ],
   "inlineChat.holdToSpeech": false,
   "java.autobuild.enabled": false,
   "java.compile.nullAnalysis.mode": "automatic",
@@ -1002,6 +1033,7 @@
   "java.inlayHints.parameterNames.enabled": "all",
   // "java.jdt.ls.java.home": "/opt/homebrew/Caskroom/temurin@21/21.0.5,11",
   // "java.maven.downloadSources": true,
+  // "java.maven.updateSnapshots": true,
   // "java.project.resourceFilters": ["node_modules", ".git"],
   "java.project.resourceFilters": [
     "^(?!~?/(Users|home)/(same|s3same|s3samedev)/(dev|github[\\w]*|gitlab[\\w]*|gh[\\w]*|gl[\\w]*|downloads|Downloads)).*?(?<!\\.java)$",
@@ -1760,7 +1792,9 @@
   },
   "search.quickOpen.includeHistory": false,
   "search.useIgnoreFiles": false,
-  "security.allowedUNCHosts": ["wsl.localhost"],
+  "security.allowedUNCHosts": [
+    "wsl.localhost"
+  ],
   "security.workspace.trust.untrustedFiles": "open",
   "sonarlint.disableTelemetry": true,
   "sshfs.configs": [
@@ -1779,7 +1813,9 @@
       "username": "z5310849"
     }
   ],
-  "sshfs.flags": ["REMOTE_COMMANDS"],
+  "sshfs.flags": [
+    "REMOTE_COMMANDS"
+  ],
   "tabnine.codeLensEnabled": false,
   "tabnine.experimentalAutoImports": false,
   "tailwindCSS.files.exclude": [
@@ -2021,17 +2057,64 @@
     "XXX"
   ],
   "todo-tree.general.tagGroups": {
-    "??": ["??", "???", "Q", "QUESTION", "ASK", "WHY"],
-    "BUG": ["BUG", "BUGGED", "BUGS"],
-    "ERROR": ["ERROR", "ERR", "XXX"],
-    "FIXME": ["FIXME", "FIXIT", "FIX"],
-    "HACK": ["HACK", "HACKED"],
-    "NOTE": ["NOTE", "INFO"],
-    "OPTIMISE": ["OPTIMISE", "OPTIMISEME", "OPTIMIZE", "OPTIMIZEME", "OPT"],
-    "REVERTME": ["REVERTME", "REVERT"],
-    "TEMP": ["TEMP", "TEMPORARY", "TMP"],
-    "TODO": ["TODO", "TODOS", "TO-DO"],
-    "WARNING": ["WARNING", "WARN", "ALERT", "CAUTION"]
+    "??": [
+      "??",
+      "???",
+      "Q",
+      "QUESTION",
+      "ASK",
+      "WHY"
+    ],
+    "BUG": [
+      "BUG",
+      "BUGGED",
+      "BUGS"
+    ],
+    "ERROR": [
+      "ERROR",
+      "ERR",
+      "XXX"
+    ],
+    "FIXME": [
+      "FIXME",
+      "FIXIT",
+      "FIX"
+    ],
+    "HACK": [
+      "HACK",
+      "HACKED"
+    ],
+    "NOTE": [
+      "NOTE",
+      "INFO"
+    ],
+    "OPTIMISE": [
+      "OPTIMISE",
+      "OPTIMISEME",
+      "OPTIMIZE",
+      "OPTIMIZEME",
+      "OPT"
+    ],
+    "REVERTME": [
+      "REVERTME",
+      "REVERT"
+    ],
+    "TEMP": [
+      "TEMP",
+      "TEMPORARY",
+      "TMP"
+    ],
+    "TODO": [
+      "TODO",
+      "TODOS",
+      "TO-DO"
+    ],
+    "WARNING": [
+      "WARNING",
+      "WARN",
+      "ALERT",
+      "CAUTION"
+    ]
   },
   "todo-tree.highlights.defaultHighlight": {
     // "foreground": "000",
@@ -2221,8 +2304,10 @@
     "sideBarSectionHeader.border": "#191A21",
     "sideBarSectionHeader.foreground": "#FFFFFF",
     "sideBarTitle.foreground": "#FFFFFF",
+    // "spring-boot.ls.java.home": "/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home",
     "statusBar.background": "#22222D",
     "statusBar.foreground": "#F8F8F2",
+    "statusBar.inactiveBackground": "#22222D",
     "statusBarItem.remoteBackground": "#0078D4",
     "statusBarItem.remoteForeground": "#FFFFFF",
     "tab.activeBackground": "#2E2E2E",
@@ -2290,5 +2375,7 @@
   "wrap-log-simple.useSingleQuotes": true,
   "xml.format.maxLineWidth": 0,
   "yaml.extension.recommendations": false,
-  "yapf.args": ["--style={based_on_style: pep8, column_limit: 120, indent_width: 2}"]
+  "yapf.args": [
+    "--style={based_on_style: pep8, column_limit: 120, indent_width: 2}"
+  ]
 }

@@ -1,6 +1,7 @@
 # Table of Contents
 
 - [Table of Contents](#table-of-contents)
+- [Multiline + Whitespace](#multiline--whitespace)
 - [Lookarounds](#lookarounds)
 - [Atomic groups (?\>)](#atomic-groups-)
 - [Examples](#examples)
@@ -18,6 +19,20 @@
   - [Escaped characters](#escaped-characters)
   - [Groups \& Lookaround](#groups--lookaround)
   - [Quantifiers \& Alternation](#quantifiers--alternation)
+
+# Multiline + Whitespace
+
+```
+bar
+foo
+```
+
+```re
+bar[\s\S]*?foo
+bar(.|\n)*?foo
+```
+
+Note: `.` in `[]` (`[.]`) means that actual character `.` instead of wildcard
 
 # Lookarounds
 

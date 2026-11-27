@@ -64,7 +64,7 @@
     "when": "editorTextFocus"
   },
   {
-    "command": "workbench.action.previousEditor",
+    "command": "-workbench.action.previousEditor",
     "key": "alt+cmd+left"
   },
   {
@@ -91,7 +91,7 @@
     "when": "!editorFocus"
   },
   {
-    "command": "workbench.action.nextEditor",
+    "command": "-workbench.action.nextEditor",
     "key": "alt+cmd+right"
   },
   {
@@ -100,8 +100,9 @@
     "when": "chatIsEnabled && inChat"
   },
   {
-    "command": "-markdown.extension.onMoveLineDown",
-    "key": "alt+down"
+    "command": "markdown.extension.onMoveLineDown",
+    "key": "alt+down",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
     "command": "-workbench.action.terminal.chat.insertCommand",
@@ -149,8 +150,9 @@
     "key": "alt+u"
   },
   {
-    "command": "-markdown.extension.onMoveLineUp",
-    "key": "alt+up"
+    "command": "markdown.extension.onMoveLineUp",
+    "key": "alt+up",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
     "command": "markdown.extension.editing.toggleStrikethrough",
@@ -158,8 +160,9 @@
     "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
-    "command": "-markdown.extension.onBackspaceKey",
-    "key": "backspace"
+    "command": "markdown.extension.onBackspaceKey",
+    "key": "backspace",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
     "command": "-workbench.action.chat.openModePicker",
@@ -175,12 +178,14 @@
     "when": "inChatInput && chatLocation == 'panel'"
   },
   {
-    "command": "-markdown.extension.onOutdentLines",
-    "key": "cmd+["
+    "command": "markdown.extension.onOutdentLines",
+    "key": "cmd+[",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
-    "command": "-markdown.extension.onIndentLines",
-    "key": "cmd+]"
+    "command": "markdown.extension.onIndentLines",
+    "key": "cmd+]",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
     "command": "-agentSession.archive",
@@ -407,8 +412,9 @@
     "key": "cmd+up"
   },
   {
-    "command": "-markdown.extension.editing.paste",
-    "key": "cmd+v"
+    "command": "markdown.extension.editing.paste",
+    "key": "cmd+v",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
     "command": "redo",
@@ -582,10 +588,6 @@
     "key": "enter"
   },
   {
-    "command": "-markdown.extension.onEnterKey",
-    "key": "enter"
-  },
-  {
     "command": "-renameFile",
     "key": "enter",
     "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus"
@@ -618,6 +620,11 @@
     "command": "explorer.openAndPassFocus",
     "key": "enter",
     "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsFolder && !inputFocus"
+  },
+  {
+    "command": "markdown.extension.onEnterKey",
+    "key": "enter",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
     "command": "-workbench.action.browser.addElementToChat",
@@ -828,6 +835,11 @@
     "when": "inChatInput && isLinux && !quickChatHasFocus || inChatInput && isWindows && !quickChatHasFocus"
   },
   {
+    "command": "editor.action.pasteAsText",
+    "key": "shift+cmd+v",
+    "when": "editorTextFocus && !editorReadonly"
+  },
+  {
     "command": "-redo",
     "key": "shift+cmd+z"
   },
@@ -859,12 +871,13 @@
     "key": "shift+tab"
   },
   {
-    "command": "-markdown.extension.onTabKey",
+    "command": "-workbench.action.terminal.acceptSelectedSuggestion",
     "key": "tab"
   },
   {
-    "command": "-workbench.action.terminal.acceptSelectedSuggestion",
-    "key": "tab"
+    "command": "markdown.extension.onTabKey",
+    "key": "tab",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
   },
   {
     "command": "-workbench.action.terminal.selectPrevSuggestion",
